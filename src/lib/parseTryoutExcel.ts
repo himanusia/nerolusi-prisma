@@ -1,5 +1,6 @@
 import ExcelJS from "exceljs";
 import { QuestionType, SubtestType } from "@prisma/client";
+import { cellToHtml } from "./excelRichText";
 
 export interface ParsedQuestion {
   content: string;
@@ -41,7 +42,8 @@ export async function parseTryoutExcel(buffer: Buffer): Promise<ParseResult> {
   const subtestSheet = workbook.getWorksheet("Subtests");
   const soalSheet = workbook.getWorksheet("Soal");
 
-  if (!subtestSheet) errors.push("Sheet 'Subtests' tidak ditemukan di file ini.");
+  if (!subtestSheet)
+    errors.push("Sheet 'Subtests' tidak ditemukan di file ini.");
   if (!soalSheet) errors.push("Sheet 'Soal' tidak ditemukan di file ini.");
   if (errors.length > 0) return { subtests: [], errors };
 
@@ -88,7 +90,11 @@ export async function parseTryoutExcel(buffer: Buffer): Promise<ParseResult> {
       );
       return;
     }
-    subtestMap.set(typeRaw, { type: typeRaw as SubtestType, duration, questions: [] });
+    subtestMap.set(typeRaw, {
+      type: typeRaw as SubtestType,
+      duration,
+      questions: [],
+    });
   });
 
   // ---------- Sheet: Soal ----------
@@ -96,10 +102,10 @@ export async function parseTryoutExcel(buffer: Buffer): Promise<ParseResult> {
     if (rowNumber === 1) return;
     const subtestType = row.getCell(1).text?.trim();
     const questionType = row.getCell(2).text?.trim();
-    const content = row.getCell(3).text?.trim();
+    const content = cellToHtml(row.getCell(3));
     const scoreRaw = row.getCell(4).value;
     const imageUrlText = row.getCell(5).text?.trim() || undefined;
-    const explanation = row.getCell(6).text?.trim() || undefined;
+    const explanation = cellToHtml(row.getCell(6));
     const videoExplanation = row.getCell(7).text?.trim() || undefined;
     const answerTexts = [8, 9, 10, 11, 12].map(
       (c) => row.getCell(c).text?.trim() || "",
