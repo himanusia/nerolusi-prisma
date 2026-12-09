@@ -96,7 +96,7 @@ export default function PageContent() {
   }
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden p-6">
+    <div className="flex h-[calc(100vh-150px)] min-h-[520px] flex-col overflow-hidden">
       <div
         className={`grid grid-cols-1 gap-6 ${activeSession && "lg:grid-cols-3"} min-h-0 flex-1`}
       >
@@ -109,10 +109,10 @@ export default function PageContent() {
               <span>Kembali</span>
             </Button>
           </Link> */}
-          <div className="flex min-h-0 flex-1 flex-col rounded-lg border border-[#ACAEBA] bg-white shadow-sm">
+          <div className="flex min-h-0 flex-1 flex-col rounded-2xl border border-nero-line bg-white">
             {/* Header */}
-            <div className="flex-shrink-0 border-b border-[#ACAEBA] p-4">
-              <h2 className="text-lg font-semibold text-[#2b8057]">
+            <div className="flex-shrink-0 border-b border-nero-line p-4">
+              <h2 className="text-[15px] font-bold">
                 {subtestData.title}
               </h2>
             </div>
@@ -123,9 +123,9 @@ export default function PageContent() {
                 <Button
                   key={session.id}
                   variant={
-                    session.id === activeSession ? "default" : "secondary"
+                    session.id === activeSession ? "default" : "outline"
                   }
-                  className="w-full"
+                  className="h-auto min-h-11 w-full justify-start whitespace-normal py-2.5 text-left"
                   onClick={() => {
                     // Desktop behavior
                     if (!isMobile) {
@@ -148,12 +148,12 @@ export default function PageContent() {
           className={`hidden ${activeSession && "lg:col-span-2 lg:flex"} min-h-0`}
         >
           {activeSessionData && (
-            <div className="relative w-full flex-1 rounded-lg bg-[#2B8057] px-8 py-4">
+            <div className="relative w-full flex-1 overflow-hidden rounded-2xl border border-nero-line bg-[#eef1ef]">
               {isLoading && (
-                <div className="absolute bottom-4 left-8 right-8 top-4 z-10 flex items-center justify-center rounded-lg bg-white bg-opacity-90">
+                <div className="absolute inset-0 z-10 flex items-center justify-center bg-white/90">
                   <div className="text-center">
-                    <div className="mx-auto mb-2 h-8 w-8 animate-spin rounded-full border-4 border-gray-300 border-t-green-600"></div>
-                    <p className="text-gray-500">Memuat PDF...</p>
+                    <div className="mx-auto mb-2 h-8 w-8 animate-spin rounded-full border-4 border-nero-line border-t-nero-green"></div>
+                    <p className="text-nero-soft">Memuat PDF...</p>
                   </div>
                 </div>
               )}
@@ -175,16 +175,16 @@ export default function PageContent() {
         open={isMobileDialogOpen && isMobile}
         onOpenChange={setIsMobileDialogOpen}
       >
-        <DialogContent className="max-h-[95vh] max-w-[95vw] overflow-hidden rounded-xl bg-[#2B8057] p-0">
+        <DialogContent className="max-h-[95vh] max-w-[95vw] overflow-hidden bg-white p-0">
           <DialogHeader className="px-0 py-2">
             <DialogTitle></DialogTitle>
           </DialogHeader>
-          <div className="relative w-full rounded-lg bg-[#2B8057] px-8 py-4">
+          <div className="relative w-full">
             {isLoading && (
-              <div className="absolute left-8 top-4 z-10 flex items-center justify-center rounded-lg bg-white bg-opacity-90">
+              <div className="absolute inset-0 z-10 flex items-center justify-center bg-white/90">
                 <div className="text-center">
-                  <div className="mx-auto mb-2 h-8 w-8 animate-spin rounded-full border-4 border-gray-300 border-t-green-600"></div>
-                  <p className="text-gray-500">Memuat PDF...</p>
+                  <div className="mx-auto mb-2 h-8 w-8 animate-spin rounded-full border-4 border-nero-line border-t-nero-green"></div>
+                  <p className="text-nero-soft">Memuat PDF...</p>
                 </div>
               </div>
             )}

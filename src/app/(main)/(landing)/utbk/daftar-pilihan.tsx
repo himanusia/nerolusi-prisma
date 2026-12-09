@@ -11,70 +11,64 @@ export default function DaftarPilihan() {
   const majorChoices = profileData?.majorChoices || [];
 
   return (
-    <div className="container mx-auto w-fit flex-1 py-2">
-      <div className="">
-        <h1 className="mb-2 text-center text-3xl font-bold">
-          Keep TRACK of your Score!
-        </h1>
-        <p className="text-muted-foreground">Passing Grade:</p>
-      </div>
+    <div className="nero-in flex flex-col rounded-2xl border border-nero-line bg-white p-6">
+      <h2 className="text-[22px] font-extrabold">Keep TRACK of your Score!</h2>
+      <p className="mt-1 text-sm text-nero-soft">Passing Grade:</p>
 
-      <div className="mb-2 h-fit space-y-1">
+      <div className="my-3.5 flex-1">
         {isLoading ? (
-          // Loading skeletons
           [...Array(4)].map((_, i) => (
             <div
               key={i}
-              className="flex h-fit items-center justify-between gap-4 border-0 py-1"
+              className="grid grid-cols-[52px_minmax(0,1fr)] items-center gap-3 border-t border-nero-line py-2 first:border-t-0"
             >
-              <Skeleton className="h-16 w-28 rounded-xl" />
-              <div className="flex-1 space-y-2 pl-4">
-                <Skeleton className="h-5 w-32" />
-                <Skeleton className="h-4 w-48" />
-                <Skeleton className="h-3 w-64" />
+              <Skeleton className="h-[34px] w-[52px] rounded-[9px]" />
+              <div className="space-y-1.5">
+                <Skeleton className="h-4 w-40" />
+                <Skeleton className="h-3 w-56" />
               </div>
             </div>
           ))
         ) : majorChoices.length === 0 ? (
-          // Empty state
-          <div className="py-8 text-center text-gray-500">
-            <p className="mb-2">Belum ada pilihan jurusan</p>
-            <p className="text-sm">Silakan atur pilihan jurusan Anda di halaman profil</p>
+          <div className="flex min-h-[160px] flex-col items-center justify-center gap-1.5 text-center text-nero-soft">
+            <b className="font-semibold text-nero-ink">Belum ada pilihan jurusan</b>
+            <small className="text-[13px] text-nero-faint">
+              Silakan atur pilihan jurusan Anda di halaman profil
+            </small>
           </div>
         ) : (
-          // Display major choices
-          majorChoices.map((choice) => (
-            <div
-              key={choice.id}
-              className="flex h-fit items-center justify-between gap-4 border-0 py-1"
-            >
-              {/* Score Circle */}
-              <div className="flex h-16 w-28 items-center justify-center rounded-xl border-2 border-gray-300">
-                <span className="text-3xl font-bold">
+          <ol>
+            {majorChoices.map((choice, i) => (
+              <li
+                key={choice.id}
+                className="grid grid-cols-[52px_minmax(0,1fr)] items-center gap-3 border-t border-nero-line py-2 first:border-t-0"
+              >
+                <span
+                  className={`tabular grid h-[34px] place-items-center rounded-[9px] border-[1.5px] text-[15px] font-extrabold ${
+                    i === 0
+                      ? "border-nero-amber bg-[#fdf6e6]"
+                      : "border-nero-line"
+                  }`}
+                >
                   {choice.major.passingGrade || "-"}
                 </span>
-              </div>
-
-              {/* Choice Info */}
-              <div className="flex-1 border-l-[6px] border-green-600 pl-4">
-                <h3 className="text-lg font-semibold">
-                  Pilihan {choice.choiceNumber}
-                </h3>
-                <p className="text-sm font-medium text-gray-900">
-                  {choice.major.university.name}
-                </p>
-                <p className="text-xs text-gray-600">{choice.major.name}</p>
-              </div>
-            </div>
-          ))
+                <span className="min-w-0">
+                  <b className="block truncate text-[13px] font-semibold">
+                    {choice.major.name}
+                  </b>
+                  <small className="block truncate text-xs text-nero-soft">
+                    Pilihan {choice.choiceNumber} · {choice.major.university.name}
+                  </small>
+                </span>
+              </li>
+            ))}
+          </ol>
         )}
       </div>
 
-      <div className="text-center">
+      <div className="flex justify-end border-t border-nero-line pt-3.5">
         <Link href="/profil">
-          <Button variant="outline" size="lg">
-            Ganti Pilihan
-          </Button>
+          <Button variant="outline">Ganti Pilihan</Button>
         </Link>
       </div>
     </div>

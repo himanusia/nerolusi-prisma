@@ -22,7 +22,7 @@ import { usePathname } from "next/navigation";
 import { HiMenu, HiX } from "react-icons/hi";
 import { HiHome, HiMiniVideoCamera } from "react-icons/hi2";
 import { RiPencilFill, RiToolsFill, RiBook2Fill } from "react-icons/ri";
-import { HiUser, HiShoppingCart, HiLogout } from "react-icons/hi";
+import { HiUser, HiShoppingCart, HiLogout, HiChevronDown } from "react-icons/hi";
 import { FaWhatsapp } from "react-icons/fa";
 import { useMode } from "~/contexts/mode-context";
 
@@ -182,15 +182,21 @@ export default function Navbar() {
   ];
 
   return (
-    <div className="sticky left-0 top-0 z-50 flex h-16 w-full items-center justify-between border-[1px] border-b border-[#acaeba] bg-white px-12">
-      <div className="flex items-center gap-5">
-        <Link href={"/"}>
+    <div className="sticky left-0 top-0 z-50 flex h-[68px] w-full items-center justify-between border-b border-nero-line bg-white px-5 sm:px-8 lg:px-[max(2rem,calc((100vw-1200px)/2+2rem))]">
+      <div className="flex items-center gap-10">
+        <Link
+          href={"/"}
+          aria-label="Nerolusi, ke beranda"
+          className="relative block h-[46px] w-[150px] shrink-0 overflow-hidden"
+        >
           <Image
             src={"/logo2.png"}
             alt={"logo nerolusi"}
-            width={"150"}
-            height={"100"}
-          ></Image>
+            fill
+            sizes="150px"
+            className="object-cover"
+            priority
+          />
         </Link>
 
         <NavigationMenu className="hidden md:block">
@@ -201,9 +207,9 @@ export default function Navbar() {
                   className={getNavLink(item.isActive(pathname))}
                   href={item.href}
                 >
-                  <div className="flex flex-col items-center gap-1 font-bold">
+                  <div className="flex items-center gap-2 font-semibold">
                     {item.icon}
-                    <span className="text-xs">{item.title}</span>
+                    <span className="text-[15px]">{item.title}</span>
                   </div>
                 </NavigationMenuLink>
               </NavigationMenuItem>
@@ -273,24 +279,49 @@ export default function Navbar() {
 
               <button
                 onClick={toggleProfileDropdown}
-                className="flex items-center gap-3 transition-opacity hover:opacity-80"
+                aria-haspopup="menu"
+                aria-expanded={isProfileDropdownOpen}
+                aria-label="Menu akun"
+                className={cn(
+                  "flex items-center gap-2.5 rounded-xl py-1 pl-3 pr-1.5 text-sm font-semibold transition-colors hover:bg-nero-tint",
+                  isProfileDropdownOpen && "bg-nero-tint",
+                )}
               >
-                <Avatar className="h-8 w-8">
+                <span className="hidden max-w-[160px] truncate lg:inline">
+                  {user.name}
+                </span>
+                <Avatar className="h-[38px] w-[38px] border-2 border-nero-tint2">
                   <AvatarImage src={user.image || ""} />
                   <AvatarFallback>{user.name?.charAt(0)}</AvatarFallback>
                 </Avatar>
+                <HiChevronDown
+                  className={cn(
+                    "h-4 w-4 text-nero-soft transition-transform",
+                    isProfileDropdownOpen && "rotate-180",
+                  )}
+                />
               </button>
 
               {isProfileDropdownOpen && (
-                <div className="absolute right-0 top-12 z-50 w-48 rounded-lg border bg-white shadow-lg">
-                  <div className="py-2">
+                <div
+                  role="menu"
+                  className="nero-pop absolute right-0 top-[calc(100%+10px)] z-50 w-64 rounded-2xl border border-nero-line bg-white p-2 shadow-[0_20px_44px_-20px_rgba(18,64,44,.4)]"
+                >
+                  <div>
+                    <div className="mb-1.5 border-b border-nero-line px-3 pb-3 pt-2.5">
+                      <b className="block truncate text-[15px]">{user.name}</b>
+                      <small className="block truncate text-[13px] text-nero-soft">
+                        {user.email}
+                      </small>
+                    </div>
                     {!isTka && (
                       <Link
                         href="/profil"
                         onClick={closeProfileDropdown}
-                        className="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-50"
+                        role="menuitem"
+                        className="flex h-11 items-center gap-3 rounded-[10px] px-3 text-sm font-semibold text-nero-ink transition-colors hover:bg-nero-tint"
                       >
-                        <HiUser className="h-4 w-4" />
+                        <HiUser className="h-[18px] w-[18px] text-nero-soft" />
                         Profil
                       </Link>
                     )}
@@ -298,17 +329,19 @@ export default function Navbar() {
                     <Link
                       href="/beli-paket"
                       onClick={closeProfileDropdown}
-                      className="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-50"
+                      role="menuitem"
+                        className="flex h-11 items-center gap-3 rounded-[10px] px-3 text-sm font-semibold text-nero-ink transition-colors hover:bg-nero-tint"
                     >
-                      <HiShoppingCart className="h-4 w-4" />
+                      <HiShoppingCart className="h-[18px] w-[18px] text-nero-soft" />
                       Beli Paket
                     </Link>
-                    <div className="my-2 border-t border-gray-100"></div>
+                    <div className="my-1.5 border-t border-nero-line"></div>
                     <button
                       onClick={handleLogout}
-                      className="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-red-600 transition-colors hover:bg-red-50"
+                      role="menuitem"
+                      className="flex h-11 w-full items-center gap-3 rounded-[10px] px-3 text-left text-sm font-semibold text-[#b8382a] transition-colors hover:bg-[#fdf0ee]"
                     >
-                      <HiLogout className="h-4 w-4" />
+                      <HiLogout className="h-[18px] w-[18px]" />
                       Logout
                     </button>
                   </div>
@@ -351,7 +384,7 @@ export default function Navbar() {
             className="fixed inset-0 z-40 md:hidden"
           />
           <div
-            className="absolute left-0 right-0 top-16 z-50 border-[1px] border-[#acaeba] bg-white shadow-lg md:hidden"
+            className="nero-pop absolute left-0 right-0 top-[68px] z-50 border-b border-nero-line bg-white shadow-lg md:hidden"
             ref={mobileMenuRef}
           >
             <div className="p-4">
@@ -393,10 +426,10 @@ export default function Navbar() {
                     href={item.href}
                     onClick={() => setIsMobileMenuOpen(false)}
                     className={cn(
-                      "flex items-center gap-3 rounded-lg p-3 transition-colors",
+                      "flex items-center gap-3 rounded-xl p-3 font-semibold transition-colors",
                       item.isActive(pathname)
-                        ? "border border-green-200 bg-green-50 text-green-700"
-                        : "text-gray-700 hover:bg-gray-50",
+                        ? "bg-nero-tint2 text-nero-deep"
+                        : "text-nero-soft hover:bg-nero-tint",
                     )}
                   >
                     {item.icon}
@@ -477,9 +510,9 @@ ListItem.displayName = "ListItem";
 
 function getNavLink(isActive: boolean) {
   return cn(
-    "relative px-4 py-2 text-sm font-medium transition-colors duration-200 h-16 flex items-center",
-    "after:absolute after:bottom-0 after:left-0 after:h-1 after:w-full after:origin-left after:bg-[#2b8057] after:transition-transform after:duration-200",
-    isActive ? "after:scale-x-100" : "after:scale-x-0",
-    "hover:after:scale-x-100 text-black",
+    "flex h-10 items-center rounded-[10px] px-3.5 transition-colors duration-200",
+    isActive
+      ? "bg-nero-tint2 text-nero-deep"
+      : "text-nero-soft hover:bg-nero-tint hover:text-nero-ink",
   );
 }

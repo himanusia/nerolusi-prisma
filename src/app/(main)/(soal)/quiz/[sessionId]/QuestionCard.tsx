@@ -1,6 +1,4 @@
-import { Badge } from "~/app/_components/ui/badge";
 import { Button } from "~/app/_components/ui/button";
-import { Card, CardContent } from "~/app/_components/ui/card";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
 import Editor from "~/app/_components/editor";
@@ -52,92 +50,87 @@ export function QuestionCard({
   onSubmit,
 }: QuestionCardProps) {
   return (
-    <Card>
-      <CardContent className="p-6">
-        <div className="space-y-6">
-          {/* Question Header */}
-          <div className="flex items-center justify-between">
-            <Badge
-              variant="outline"
-              className="border-[#2b8057] text-[#2b8057]"
-            >
-              Soal {currentIndex + 1}
-            </Badge>
-          </div>
+    <article className="rounded-2xl border border-nero-line bg-white p-5 sm:px-8 sm:py-7">
+      <div className="space-y-6">
+        {/* Question Header */}
+        <div className="flex items-center justify-between">
+          <span className="inline-flex rounded-full bg-nero-tint2 px-2.5 py-1 text-xs font-bold text-nero-green">
+            Soal {currentIndex + 1}
+          </span>
+        </div>
 
-          {/* Question Content */}
-          <div className="rounded-lg bg-gray-50 p-4">
-            <Editor
-              key={question.id}
-              content={question.content}
-              className="border-none"
-            />
-            {question.imageUrl && (
-              <Image
-                src={question.imageUrl}
-                alt="Question Image"
-                width={400}
-                height={300}
-                className="mt-4 max-h-[50vh] w-auto rounded-lg"
-              />
-            )}
-          </div>
-
-          {/* Answer Options */}
-          <div className="space-y-3">
-            <AnswerOptions
-              question={question}
-              selectedAnswer={selectedAnswer}
-              isQuizEnded={isQuizEnded}
-              isUserRole={isUserRole}
-              onAnswerChange={onAnswerChange}
-              onAnswerToggle={onAnswerToggle}
-              onSingleAnswerSelect={onSingleAnswerSelect}
-            />
-          </div>
-
-          {/* Explanation (shown after session ends) */}
-          {isQuizEnded && (
-            <QuestionExplanation
-              explanation={question.explanation}
-              videoExplanation={question.videoExplanation}
-              questionId={question.id}
+        {/* Question Content */}
+        <div className="rounded-xl bg-nero-bg p-4">
+          <Editor
+            key={question.id}
+            content={question.content}
+            className="border-none"
+          />
+          {question.imageUrl && (
+            <Image
+              src={question.imageUrl}
+              alt="Question Image"
+              width={400}
+              height={300}
+              className="mt-4 max-h-[50vh] w-auto rounded-lg"
             />
           )}
-
-          {/* Navigation Buttons */}
-          <div className="flex flex-col items-center justify-between space-y-2 pt-4 md:flex-row md:space-y-0">
-            <Button
-              variant="outline"
-              onClick={() => onNavigate("prev")}
-              disabled={currentIndex === 0 || isSaving}
-              className="flex items-center gap-2"
-            >
-              <ChevronLeft className="h-4 w-4" />
-              {isSaving ? "Menyimpan..." : "Sebelumnya"}
-            </Button>
-
-            {currentIndex === totalQuestions - 1 ? (
-              <Button
-                onClick={onSubmit}
-                disabled={isSaving || isQuizEnded}
-                className="flex items-center gap-2 bg-red-600 text-white hover:bg-red-700"
-              >
-                {isSaving ? "Menyimpan..." : "Selesai"}
-              </Button>
-            ) : (
-              <Button
-                onClick={() => onNavigate("next")}
-                disabled={isSaving}
-                className="flex items-center gap-2 bg-[#2b8057] text-white hover:bg-[#1f5a40]"
-              >
-                {isSaving ? "Menyimpan..." : "Selanjutnya"}
-                <ChevronRight className="h-4 w-4" />
-              </Button>
-            )}
-          </div>
         </div>
-      </CardContent>
-    </Card>
+
+        {/* Answer Options */}
+        <div className="space-y-3">
+          <AnswerOptions
+            question={question}
+            selectedAnswer={selectedAnswer}
+            isQuizEnded={isQuizEnded}
+            isUserRole={isUserRole}
+            onAnswerChange={onAnswerChange}
+            onAnswerToggle={onAnswerToggle}
+            onSingleAnswerSelect={onSingleAnswerSelect}
+          />
+        </div>
+
+        {/* Explanation (shown after session ends) */}
+        {isQuizEnded && (
+          <QuestionExplanation
+            explanation={question.explanation}
+            videoExplanation={question.videoExplanation}
+            questionId={question.id}
+          />
+        )}
+
+        {/* Navigation Buttons */}
+        <div className="flex flex-col items-center justify-between gap-2 border-t border-nero-line pt-5 md:flex-row">
+          <Button
+            variant="outline"
+            onClick={() => onNavigate("prev")}
+            disabled={currentIndex === 0 || isSaving}
+            className="h-[46px] w-full items-center gap-2 md:w-auto"
+          >
+            <ChevronLeft className="h-4 w-4" />
+            {isSaving ? "Menyimpan..." : "Sebelumnya"}
+          </Button>
+
+          {currentIndex === totalQuestions - 1 ? (
+            <Button
+              onClick={onSubmit}
+              disabled={isSaving || isQuizEnded}
+              className="h-[46px] w-full items-center gap-2 bg-nero-deep text-white hover:bg-[#0b2d1e] md:w-auto"
+            >
+              {isSaving ? "Menyimpan..." : "Selesai"}
+            </Button>
+          ) : (
+            <Button
+              onClick={() => onNavigate("next")}
+              disabled={isSaving}
+              className="h-[46px] w-full items-center gap-2 md:w-auto"
+            >
+              {isSaving ? "Menyimpan..." : "Selanjutnya"}
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          )}
+        </div>
+      </div>
+    </article>
   );
 }

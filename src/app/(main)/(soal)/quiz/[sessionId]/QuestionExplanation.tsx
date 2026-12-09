@@ -16,8 +16,8 @@ export function QuestionExplanation({
     <>
       {/* Text Explanation */}
       {explanation && (
-        <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm">
-          <h4 className="mb-2 font-semibold text-blue-900">Penjelasan:</h4>
+        <div className="rounded-xl border border-nero-line bg-nero-bg p-[18px] text-sm">
+          <h4 className="mb-2 font-bold text-nero-ink">Penjelasan:</h4>
           <Editor key={questionId} content={explanation} />
         </div>
       )}
@@ -29,17 +29,17 @@ export function QuestionExplanation({
 
           if (!youtubeId) {
             return (
-              <div className="rounded-lg border border-blue-200 bg-blue-50 p-4">
-                <h4 className="mb-2 font-semibold text-blue-900">
+              <div className="rounded-xl border border-nero-line bg-nero-bg p-[18px]">
+                <h4 className="mb-2 font-bold text-nero-ink">
                   Video Penjelasan:
                 </h4>
                 <div className="flex items-center justify-center">
                   <div className="text-center">
                     <div className="mb-4 text-6xl">⚠️</div>
-                    <h2 className="mb-2 text-2xl font-bold text-gray-800">
+                    <h2 className="mb-2 text-2xl font-bold text-nero-ink">
                       Invalid Video URL
                     </h2>
-                    <p className="text-gray-600">
+                    <p className="text-nero-soft">
                       This doesn't appear to be a valid YouTube video.
                     </p>
                   </div>
@@ -49,8 +49,8 @@ export function QuestionExplanation({
           }
 
           return (
-            <div className="rounded-lg border border-blue-200 bg-blue-50 p-4">
-              <h4 className="mb-2 font-semibold text-blue-900">
+            <div className="rounded-xl border border-nero-line bg-nero-bg p-[18px]">
+              <h4 className="mb-2 font-bold text-nero-ink">
                 Video Penjelasan:
               </h4>
               <div className="relative w-full">

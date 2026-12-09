@@ -87,10 +87,10 @@ export function PDFReader({
   if (!pdfUrl) {
     return (
       <div
-        className={`flex items-center justify-center rounded-lg bg-gray-100 ${className}`}
+        className={`flex items-center justify-center rounded-2xl bg-nero-tint ${className}`}
         style={{ width, height }}
       >
-        <div className="text-center text-gray-500">
+        <div className="text-center text-nero-soft">
           <div className="mb-2 text-4xl">📄</div>
           <p>No PDF URL provided</p>
         </div>
@@ -101,7 +101,7 @@ export function PDFReader({
   return (
     <div
       ref={containerRef}
-      className={`relative overflow-hidden rounded-lg shadow-lg ${className} ${isFullscreen ? "fixed inset-0 z-50" : ""}`}
+      className={`relative overflow-hidden rounded-2xl ${className} ${isFullscreen ? "fixed inset-0 z-50" : ""}`}
       style={{
         width: isFullscreen ? "100vw" : width,
         height: isFullscreen ? "100vh" : height,
@@ -115,7 +115,7 @@ export function PDFReader({
             <p>{error}</p>
             <Button
               onClick={() => window.location.reload()}
-              className="mt-4 rounded bg-red-500 px-4 py-2 text-white transition-colors hover:bg-red-600"
+              className="mt-4"
             >
               Retry
             </Button>
@@ -125,10 +125,10 @@ export function PDFReader({
 
       {/* Controls Bar */}
       {showControls && (
-        <div className="absolute left-0 right-0 top-0 z-20 rounded-t-lg border-b border-gray-200 bg-white/95 p-3 backdrop-blur-sm">
+        <div className="absolute left-0 right-0 top-0 z-20 rounded-t-2xl border-b border-nero-line bg-white/95 p-3 backdrop-blur-sm">
           <div className="flex w-full items-center justify-between">
             {/* Left Title */}
-            <h2 className="text-sm md:text-lg font-bold">{title}</h2>
+            <h2 className="truncate text-sm font-bold md:text-base">{title}</h2>
 
             {/* Right Controls */}
             <div className="flex items-center space-x-2">

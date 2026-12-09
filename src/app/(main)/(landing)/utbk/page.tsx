@@ -9,13 +9,10 @@ import TryOutTersedia from "../tryout-tersedia";
 import { type TryOutData } from "~/app/_components/tryout-card";
 import DaftarPilihan from "./daftar-pilihan";
 import ProgressChart from "./progress-chart";
-import { Separator } from "~/app/_components/ui/separator";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { toast } from "sonner";
 import ModulPage from "../../modul/utbk/page";
-import { Button } from "~/app/_components/ui/button";
-import Link from "next/link";
 
 // Define the type using tRPC's inferred types
 type TryoutPackage = RouterOutputs["package"]["getTryoutPackages"][number];
@@ -146,35 +143,21 @@ export default function MainPage() {
   ) : tryoutLoading ? (
     <LoadingPage />
   ) : (
-    <div className="flex size-full flex-col gap-4">
-      {/* <Separator className="h-1 bg-gray-200" /> */}
-      <div className="flex justify-center">
-        <Link href="https://docs.google.com/forms/d/e/1FAIpQLSegQoAdEqQnzWtFeWvYDyF0ukS1Rt-84Tex_qNwFWEux2eEAw/viewform" target="_blank" rel="noopener noreferrer">
-          <Button 
-            size="lg"
-            variant="outline"
-            className="font-bold"
-          >
-            Daftar Free Tryout #1
-          </Button>
-        </Link>
-      </div>
-      <div className="flex flex-wrap items-center justify-center gap-12">
+    <div className="nero-in flex size-full flex-col gap-10">
+      <section className="grid gap-5 lg:grid-cols-[7fr_5fr]">
         <ProgressChart />
         <DaftarPilihan />
-      </div>
-      <Separator className="h-1 bg-gray-200" />
+      </section>
       <ModulPage />
-      <Separator className="h-1 bg-gray-200" />
-      <JadwalKegiatan />
-      <Separator className="h-1 bg-gray-200" />
       <TryOutTersedia
         tryOuts={utbkTryOuts}
         onTryOutClick={handleTryOutClick}
         onPurchase={handlePurchase}
       />
-      <Separator className="h-1 bg-gray-200" />
-      <RekamanTerbaru />
+      <section className="grid gap-5 lg:grid-cols-2">
+        <JadwalKegiatan />
+        <RekamanTerbaru />
+      </section>
     </div>
   );
 }

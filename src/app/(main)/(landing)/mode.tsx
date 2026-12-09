@@ -1,11 +1,10 @@
-import { Switch } from "~/app/_components/ui/switch";
 import { useState, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { cn } from "~/lib/utils";
 
 export default function Mode() {
   const router = useRouter();
-  const pathname =usePathname();
-
+  const pathname = usePathname();
 
   const [isUTBK, setIsUTBK] = useState(() => {
     return pathname === "/utbk" || pathname.startsWith("/utbk/");
@@ -23,16 +22,40 @@ export default function Mode() {
       router.push("/tka");
     }
   };
+
+  const item = (active: boolean) =>
+    cn(
+      "flex h-[34px] items-center rounded-[9px] px-4 text-sm font-semibold transition-colors",
+      active
+        ? "bg-white text-nero-deep shadow-[0_1px_3px_rgba(18,64,44,.15)]"
+        : "text-nero-soft",
+    );
+
   return (
-    <div className="flex flex-col border border-[#acaeba] rounded-[10px] p-1 items-center justify-center">
-      <p className="text-xs text-center">Mode:</p>
-      <Switch
-        checked={isUTBK}
-        onCheckedChange={handleModeChange}
-        leftLabel="TKA"
-        rightLabel="UTBK"
-        // disabled={true}
-      />
+    <div
+      role="group"
+      aria-label="Mode"
+      className="inline-flex rounded-xl border border-nero-line bg-nero-tint p-1"
+    >
+      <span className="self-center pl-2 pr-2 text-xs font-semibold text-nero-faint max-sm:hidden">
+        Mode
+      </span>
+      <button
+        type="button"
+        aria-pressed={!isUTBK}
+        onClick={() => handleModeChange(false)}
+        className={item(!isUTBK)}
+      >
+        TKA
+      </button>
+      <button
+        type="button"
+        aria-pressed={isUTBK}
+        onClick={() => handleModeChange(true)}
+        className={item(isUTBK)}
+      >
+        UTBK
+      </button>
     </div>
   );
 }

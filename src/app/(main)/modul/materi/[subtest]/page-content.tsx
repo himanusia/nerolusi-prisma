@@ -104,30 +104,31 @@ export default function PageContent() {
 
   if (!subjectData || modulesData?.length === 0) {
     return (
-      <div className="flex h-[60vh] flex-col items-center justify-center p-6">
+      <div className="flex h-[60vh] flex-col items-center justify-center rounded-2xl border border-nero-line bg-white p-6 text-nero-soft">
         Belum ada modul untuk subjek ini.
       </div>
     );
   }
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden p-6">
+    <div className="flex h-[calc(100vh-150px)] min-h-[520px] flex-col overflow-hidden">
       <div
         className={`grid grid-cols-1 gap-6 ${activeSession && "lg:grid-cols-3"} min-h-0 flex-1`}
       >
         {/* Left Sidebar - Session List */}
         <div className="flex min-h-0 flex-col lg:col-span-1">
           {/* Back Button */}
-          <Link href="/" className="mb-6 flex-shrink-0">
-            <Button variant="outline">
-              <ChevronLeft className="h-4 w-4" />
-              <span>Kembali</span>
-            </Button>
+          <Link
+            href="/"
+            className="-ml-2 mb-4 inline-flex h-9 flex-shrink-0 items-center gap-1.5 self-start rounded-[10px] pl-2 pr-3 text-sm font-semibold text-nero-soft transition-colors hover:bg-nero-tint hover:text-nero-ink"
+          >
+            <ChevronLeft className="size-[18px]" />
+            <span>Kembali</span>
           </Link>
-          <div className="flex min-h-0 flex-1 flex-col rounded-lg border border-[#ACAEBA] bg-white shadow-sm">
+          <div className="flex min-h-0 flex-1 flex-col rounded-2xl border border-nero-line bg-white">
             {/* Header */}
-            <div className="flex-shrink-0 border-b border-[#ACAEBA] p-4">
-              <h2 className="text-lg font-semibold text-gray-800">
+            <div className="flex-shrink-0 border-b border-nero-line p-4">
+              <h2 className="text-[15px] font-bold">
                 {subjectData?.name ?? ""}
               </h2>
             </div>
@@ -138,9 +139,9 @@ export default function PageContent() {
                 <Button
                   key={session.id}
                   variant={
-                    session.id === activeSession ? "default" : "secondary"
+                    session.id === activeSession ? "default" : "outline"
                   }
-                  className="w-full"
+                  className="h-auto min-h-11 w-full justify-start whitespace-normal py-2.5 text-left"
                   onClick={() => {
                     // Desktop behavior
                     if (!isMobile) {
@@ -163,12 +164,12 @@ export default function PageContent() {
           className={`hidden ${activeSession && "lg:col-span-2 lg:flex"} min-h-0`}
         >
           {activeSessionData && (
-            <div className="relative w-full flex-1 rounded-lg bg-[#2B8057] px-8 py-4">
+            <div className="relative w-full flex-1 overflow-hidden rounded-2xl border border-nero-line bg-[#eef1ef]">
               {isLoading && (
-                <div className="absolute bottom-4 left-8 right-8 top-4 z-10 flex items-center justify-center rounded-lg bg-white bg-opacity-90">
+                <div className="absolute inset-0 z-10 flex items-center justify-center bg-white/90">
                   <div className="text-center">
-                    <div className="mx-auto mb-2 h-8 w-8 animate-spin rounded-full border-4 border-gray-300 border-t-green-600"></div>
-                    <p className="text-gray-500">Memuat PDF...</p>
+                    <div className="mx-auto mb-2 h-8 w-8 animate-spin rounded-full border-4 border-nero-line border-t-nero-green"></div>
+                    <p className="text-nero-soft">Memuat PDF...</p>
                   </div>
                 </div>
               )}
@@ -190,16 +191,16 @@ export default function PageContent() {
         open={isMobileDialogOpen && isMobile}
         onOpenChange={setIsMobileDialogOpen}
       >
-        <DialogContent className="max-h-[95vh] max-w-[95vw] overflow-hidden bg-[#2B8057] p-0">
+        <DialogContent className="max-h-[95vh] max-w-[95vw] overflow-hidden bg-white p-0">
           <DialogHeader className="px-6 py-4">
             <DialogTitle></DialogTitle>
           </DialogHeader>
-          <div className="relative w-full rounded-lg bg-[#2B8057] px-8 py-4">
+          <div className="relative w-full">
             {isLoading && (
-              <div className="absolute left-8 top-4 z-10 flex items-center justify-center rounded-lg bg-white bg-opacity-90">
+              <div className="absolute inset-0 z-10 flex items-center justify-center bg-white/90">
                 <div className="text-center">
-                  <div className="mx-auto mb-2 h-8 w-8 animate-spin rounded-full border-4 border-gray-300 border-t-green-600"></div>
-                  <p className="text-gray-500">Memuat PDF...</p>
+                  <div className="mx-auto mb-2 h-8 w-8 animate-spin rounded-full border-4 border-nero-line border-t-nero-green"></div>
+                  <p className="text-nero-soft">Memuat PDF...</p>
                 </div>
               </div>
             )}

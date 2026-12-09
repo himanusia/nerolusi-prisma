@@ -3,7 +3,6 @@
 import { api, RouterOutputs } from "~/trpc/react";
 import ErrorPage from "~/app/error";
 import LoadingPage from "~/app/loading";
-import { Separator } from "~/app/_components/ui/separator";
 import TryOutTersedia from "../tryout-tersedia";
 import { type TryOutData } from "~/app/_components/tryout-card";
 import VideoMateri from "../../../_components/video-materi";
@@ -164,11 +163,9 @@ export default function MainPage() {
   ) : tryoutLoading ? (
     <LoadingPage />
   ) : (
-    <div className="flex size-full flex-col gap-4">
-      {/* <Separator className="h-1 bg-gray-200" /> */}
+    <div className="nero-in flex size-full flex-col gap-10">
       <InformasiUtama />
       <VideoMateri isTka={true} />
-      <Separator className="h-1 bg-gray-200" />
       <TryOutTersedia
         tryOuts={tkaTryOuts}
         onTryOutClick={handleTryOutClick}

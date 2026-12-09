@@ -245,7 +245,7 @@ export default function QuizPage() {
   ) : isLoading || isQuestionsLoading ? (
     <LoadingPage />
   ) : (
-    <div className="space-y-6">
+    <div className="nero-in flex flex-col gap-5">
       {/* Header with Timer and Progress */}
       <QuizHeader
         subtestType={sessionDetails?.subtest.type ?? ""}
@@ -256,9 +256,9 @@ export default function QuizPage() {
         answeredCount={selectedAnswers.size}
       />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-4">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
         {/* Main Question Area */}
-        <div className="lg:col-span-3">
+        <div className="min-w-0">
           {questions && questions[currentQuestionIndex] && (
             <QuestionCard
               question={questions[currentQuestionIndex]}
@@ -295,7 +295,7 @@ export default function QuizPage() {
         </div>
 
         {/* Sidebar - Question Navigation */}
-        <div className="lg:col-span-1">
+        <div>
           {questions && (
             <QuestionNavigation
               questions={questions}

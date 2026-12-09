@@ -1,5 +1,4 @@
 import { getSlugBySubjectName, SUBJECT_CATEGORIES } from "./constants";
-import { Separator } from "~/app/_components/ui/separator";
 import SubjectCard from "./subject-card";
 
 interface VideoMateriProps {
@@ -8,27 +7,27 @@ interface VideoMateriProps {
 
 export default function VideoMateri({ isTka }: VideoMateriProps) {
   return (
-    <div className="flex flex-col items-start justify-start space-y-8">
+    <div className="flex flex-col items-start justify-start gap-10">
       {SUBJECT_CATEGORIES.filter(
         (category) =>
           (isTka ? category.mode === "tka" : category.mode === "utbk") &&
           category.type !== "modul_nerolusi",
       ).map((category) => (
-        <div key={category.type} className="w-full">
-          <Separator className="mb-4 h-1 bg-gray-200" />
-
-          <div className="flex flex-row gap-1 text-left text-sm font-bold md:gap-2 md:text-xl">
-            <p>Video Materi</p>
-            <p className="italic text-[#d78e0c]">
-              from ZERO to Nero {category.type_name.toUpperCase()}
+        <section key={category.type} className="w-full">
+          <div className="mb-[18px]">
+            <h2 className="text-xl font-extrabold leading-snug">
+              <span className="mb-0.5 block text-[13px] font-bold italic text-nero-amber-ink">
+                from ZERO to Nero
+              </span>
+              Video Materi {category.type_name}
+            </h2>
+            <p className="mt-1 text-nero-soft">
+              Video Pembelajaran Materi dan Quiz
             </p>
           </div>
-          <p className="mb-4 text-sm text-gray-600 md:text-lg">
-            Video Pembelajaran Materi dan Quiz
-          </p>
 
           {/* Subject Cards */}
-          <div className="grid grid-cols-2 gap-4 min-[475px]:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 xl:grid-cols-8">
+          <div className="grid grid-cols-1 gap-3 min-[475px]:grid-cols-2 lg:grid-cols-4">
             {category.subjects.map((subject) => {
               const subjectTitle = isTka
                 ? subject.title
@@ -37,13 +36,14 @@ export default function VideoMateri({ isTka }: VideoMateriProps) {
                 <SubjectCard
                   key={subject.id}
                   href={`/video/materi/${subject.slug}`}
-                  imageSrc={subject.image}
+                  slug={subject.slug}
+                  subtitle={isTka ? undefined : subject.title}
                   title={subjectTitle}
                 />
               );
             })}
           </div>
-        </div>
+        </section>
       ))}
     </div>
   );

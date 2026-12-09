@@ -1,5 +1,7 @@
 "use client";
 
+import { Check, X } from "lucide-react";
+
 interface ScoreHeaderProps {
   packageName: string;
   averageScore: number;
@@ -19,70 +21,60 @@ export function ScoreHeader({
   totalKosong,
   isPackageEndDatePassed,
 }: ScoreHeaderProps) {
+  const v = (x: number) => (isPackageEndDatePassed ? x : "-");
+
   return (
-    <div className="mt-4 rounded-lg border border-[#acaeba] bg-gradient-to-t from-[#32b274] to-[#2b8057] p-4 text-white md:mt-6 md:p-6">
-      <div className="md:spacey-0 flex flex-col space-y-4 md:flex-row md:items-center">
-        {/* Left Side */}
-        <div className="flex flex-1 flex-col items-center md:ml-20 md:mt-5 md:w-1/3">
-          <h1
-            className={`mb-3 text-center font-bold text-white md:mb-1 md:text-3xl ${
-              packageName && packageName.length > 20
-                ? "text-2xl"
-                : packageName && packageName.length > 15
-                  ? "text-3xl"
-                  : "text-4xl"
-            }`}
-          >
-            {packageName}
-          </h1>
-          <div className="mb-1 text-6xl font-bold text-white">
-            {isPackageEndDatePassed ? averageScore : "-"}
+    <section className="grid items-center rounded-2xl border border-nero-deep bg-nero-deep px-5 py-8 text-center text-white sm:px-8 sm:py-9 md:grid-cols-2">
+      <div className="px-2 md:px-6">
+        <h1 className="text-[22px] font-extrabold leading-tight md:text-[28px]">
+          {packageName}
+        </h1>
+        <p className="mt-1 text-sm text-[#c4e2d3]">
+          {isPackageEndDatePassed ? "Hasil akhir" : "Status pengerjaan"}
+        </p>
+        <b
+          className={`tabular mt-[18px] block text-[clamp(76px,9vw,124px)] font-extrabold leading-[.95] tracking-[-0.045em] ${
+            isPackageEndDatePassed ? "" : "text-white/40"
+          }`}
+        >
+          {isPackageEndDatePassed ? averageScore : "-"}
+        </b>
+        <small className="mt-2 block text-[15px] font-bold">
+          Nilai rata-rata mu!
+        </small>
+      </div>
+
+      <div className="mt-6 border-t border-white/20 px-2 pt-[22px] md:mt-0 md:border-l md:border-t-0 md:px-6 md:py-2">
+        <b className="block text-2xl font-extrabold">{userName}</b>
+        <div className="mt-[22px] grid grid-cols-3 justify-center gap-2.5 md:mx-auto md:max-w-[390px]">
+          <div className="rounded-[14px] bg-[#e6f6ec] px-2 py-3.5 text-nero-green">
+            <b className="tabular block text-2xl font-extrabold leading-[1.1] md:text-3xl">
+              {v(totalCorrect)}
+            </b>
+            <span className="mt-0.5 inline-flex items-center gap-[5px] text-sm font-bold">
+              <Check className="size-[15px]" />
+              Benar
+            </span>
           </div>
-          <p className="text-md mb-5 hidden font-semibold text-white md:block">
-            Nilai Rata-rata mu!
-          </p>
-        </div>
-
-        {/* Vertical Separator */}
-        <div className="mx-10 hidden h-40 w-px bg-white md:block"></div>
-
-        {/* Right Side - User Info and Summary */}
-        <div className="flex flex-1 flex-col items-center justify-center border-t border-white py-4 md:border-t-0">
-          <div className="mb-6 text-center">
-            <h2 className="text-center text-xl font-bold text-white md:text-2xl">
-              {userName}
-            </h2>
+          <div className="rounded-[14px] bg-[#fde8e6] px-2 py-3.5 text-nero-red">
+            <b className="tabular block text-2xl font-extrabold leading-[1.1] md:text-3xl">
+              {v(totalWrong)}
+            </b>
+            <span className="mt-0.5 inline-flex items-center gap-[5px] text-sm font-bold">
+              <X className="size-[15px]" />
+              Salah
+            </span>
           </div>
-
-          {/* Score Summary Cards */}
-          <div className="grid w-full max-w-md grid-cols-3 gap-2 md:gap-3">
-            <div className="min-w-[70px] rounded-md bg-[#e9fff4] p-2 text-center md:min-w-[80px] md:p-3">
-              <div className="text-xl font-bold text-[#1f773a] md:text-3xl">
-                {isPackageEndDatePassed ? totalCorrect : "-"}
-              </div>
-              <p className="flex items-center justify-center gap-1 text-xs font-semibold text-[#1f773a] md:text-lg">
-                <span className="text-center text-[#1f773a]">✓</span> Benar
-              </p>
-            </div>
-            <div className="min-w-[70px] rounded-md bg-[#ffebeb] p-2 text-center md:min-w-[80px] md:p-3">
-              <div className="text-xl font-bold text-[#811515] md:text-3xl">
-                {isPackageEndDatePassed ? totalWrong : "-"}
-              </div>
-              <p className="flex items-center justify-center gap-1 text-xs font-semibold text-[#811515] md:text-lg">
-                <span className="text-center text-[#811515]">✗</span> Salah
-              </p>
-            </div>
-            <div className="min-w-[70px] rounded-md bg-[#f2f2f2] p-2 text-center md:min-w-[80px] md:p-3">
-              <div className="text-xl font-bold text-[#545454] md:text-3xl">
-                {isPackageEndDatePassed ? totalKosong : "-"}
-              </div>
-              <p className="flex items-center justify-center gap-1 text-xs font-semibold text-[#545454] md:text-lg">
-                <span className="text-center text-[#545454]">?</span> Kosong
-              </p>
-            </div>
+          <div className="rounded-[14px] bg-[#f0f2f1] px-2 py-3.5 text-nero-soft">
+            <b className="tabular block text-2xl font-extrabold leading-[1.1] md:text-3xl">
+              {v(totalKosong)}
+            </b>
+            <span className="mt-0.5 inline-flex items-center gap-[5px] text-sm font-bold">
+              Kosong
+            </span>
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

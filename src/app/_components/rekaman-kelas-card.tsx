@@ -31,27 +31,27 @@ export default function RekamanKelasCard({
   const router = useRouter();
   return (
     <Card
-      className={`overflow-hidden border-0 transition-all duration-100 hover:scale-105 hover:cursor-pointer ${className}`}
+      className={`overflow-hidden rounded-[14px] border border-nero-line shadow-none transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:cursor-pointer hover:border-nero-green hover:shadow-nero ${className}`}
       onClick={() => router.push(`/video/${id}`)}
     >
-      <Link href={`video/${id}`}>
+      <Link href={`/video/${id}`}>
         <div className="relative aspect-video">
           {thumbnailUrl ? (
             <img
               src={thumbnailUrl}
               alt={title}
-              className="h-full w-full rounded-t-lg object-cover"
+              className="h-full w-full object-cover"
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center rounded-t-lg bg-gradient-to-br from-blue-400 to-purple-600">
+            <div className="flex h-full w-full items-center justify-center rounded-t-[14px] bg-nero-deep">
               <PlayIcon className="h-12 w-12 text-white" />
             </div>
           )}
         </div>
         <CardContent className="p-3">
-          <h2 className="truncate font-bold text-green-600">{title}</h2>
-          <div className="truncate text-xs">{description}</div>
-          <div className="mt-2 flex items-center gap-1 text-xs text-gray-500">
+          <h2 className="truncate font-bold text-nero-deep">{title}</h2>
+          <div className="truncate text-xs text-nero-soft">{description}</div>
+          <div className="mt-2 flex items-center gap-1 text-xs text-nero-faint">
             <CalendarIcon className="h-3 w-3" />
             <span>{createdAt.toLocaleDateString()}</span>
           </div>

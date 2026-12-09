@@ -1,4 +1,3 @@
-import { Card, CardContent } from "~/app/_components/ui/card";
 import { Clock } from "lucide-react";
 
 interface QuizHeaderProps {
@@ -52,50 +51,47 @@ export function QuizHeader({
     return titles[type] || "";
   };
 
+  const low = timeLeft > 0 && timeLeft <= 60_000;
+  const answeredPct = (answeredCount / (totalQuestions || 1)) * 100;
+
   return (
-    <Card className="border-[#2b8057] bg-gradient-to-r from-green-50 to-white">
-      <CardContent className="p-6">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <h1 className="mb-2 text-2xl font-bold text-[#2b8057]">
-              {getSubtestTitle(subtestType)}
-            </h1>
-            <p className="text-gray-600">
-              Soal {currentQuestionIndex + 1} dari {totalQuestions}
-            </p>
-          </div>
+    <section className="sticky top-[76px] z-10 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-3 rounded-2xl border border-nero-line bg-white px-4 py-3.5 shadow-[0_10px_24px_-22px_#12402c] sm:px-5 sm:py-4">
+      <div className="min-w-0">
+        <small className="block truncate text-[13px] text-nero-soft">
+          {getSubtestTitle(subtestType)}
+        </small>
+        <b className="text-[17px] font-bold">
+          Soal {currentQuestionIndex + 1} dari {totalQuestions}
+        </b>
+      </div>
 
-          {/* Timer */}
-          {timeLeft > 0 && new Date(endTime) > new Date() && (
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-2 rounded-lg border bg-white px-4 py-2">
-                <Clock className="h-5 w-5 text-[#2b8057]" />
-                <span className="font-mono text-lg font-bold text-[#2b8057]">
-                  {formatTime(timeLeft)}
-                </span>
-              </div>
-            </div>
-          )}
-        </div>
+      {/* Timer */}
+      {timeLeft > 0 && new Date(endTime) > new Date() && (
+        <span
+          role="timer"
+          aria-label="Sisa waktu"
+          className={`tabular inline-flex h-10 items-center gap-2 rounded-[10px] px-3.5 text-base font-bold transition-colors ${
+            low ? "bg-[#fdf1dc] text-nero-amber-ink" : "bg-nero-tint text-nero-deep"
+          }`}
+        >
+          <Clock className="size-[18px]" />
+          {formatTime(timeLeft)}
+        </span>
+      )}
 
-        {/* Simple Progress Bar */}
-        <div className="mt-4">
-          <div className="mb-2 flex items-center justify-between">
-            <span className="text-sm text-gray-600">Progress</span>
-            <span className="text-sm font-medium text-[#2b8057]">
-              {answeredCount}/{totalQuestions} dijawab
-            </span>
-          </div>
-          <div className="h-2 w-full rounded-full bg-gray-200">
-            <div
-              className="h-2 rounded-full bg-[#2b8057] transition-all duration-300"
-              style={{
-                width: `${(answeredCount / (totalQuestions || 1)) * 100}%`,
-              }}
-            />
-          </div>
+      {/* Progress */}
+      <div className="col-span-full flex items-center gap-3.5 whitespace-nowrap text-[13px] text-nero-soft">
+        <span>Progress</span>
+        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-nero-line">
+          <div
+            className="h-full rounded-full bg-nero-green transition-[width] duration-[400ms]"
+            style={{ width: `${answeredPct}%` }}
+          />
         </div>
-      </CardContent>
-    </Card>
+        <span className="tabular">
+          {answeredCount}/{totalQuestions} dijawab
+        </span>
+      </div>
+    </section>
   );
 }

@@ -4,13 +4,9 @@ import Image from "next/image";
 
 export default function NotFoundPage() {
   return (
-    <div>
-      <div className="flex h-screen flex-col items-center justify-center">
-        <h1 className="text-2xl font-bold">Page Not Found</h1>
-        <p className="mt-2">
-          <Image src="/logo.png" alt="loading" width={300} height={300} />
-        </p>
-      </div>
+    <div className="flex min-h-[70vh] flex-col items-center justify-center gap-4 px-4 text-center">
+      <Image src="/logo.png" alt="Nerolusi" width={160} height={160} />
+      <h1 className="text-2xl font-extrabold">Halaman tidak ditemukan</h1>
     </div>
   );
 }

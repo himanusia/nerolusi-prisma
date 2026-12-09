@@ -20,22 +20,22 @@ export default function TryOutTersedia({
   const router = useRouter();
 
   return (
-    <div className="space-y-4 overflow-auto">
-      <div className="flex items-center justify-between">
+    <section>
+      <div className="mb-[18px] flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h3 className="text-xl font-bold">Try Out Tersedia</h3>
-          <p className="text-gray-600">
+          <h2 className="text-xl font-extrabold leading-snug">Try Out Tersedia</h2>
+          <p className="mt-1 text-nero-soft">
             Kerjakan Try Out mu untuk melihat hasil belajarmu!
           </p>
         </div>
         <Link href={"/tryout"}>
-          <Button variant="outline" size="sm">
+          <Button variant="outline">
             Lihat semua <ChevronRight className="ml-1 h-4 w-4" />
           </Button>
         </Link>
       </div>
 
-      <div className="flex w-full gap-2 overflow-x-scroll pb-2 scrollbar-thin scrollbar-track-transparent">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {tryOuts.map((tryOut) => (
           <TryOutCard
             key={tryOut.id}
@@ -47,10 +47,10 @@ export default function TryOutTersedia({
       </div>
 
       {tryOuts.length === 0 && (
-        <div className="py-8 text-center text-muted-foreground">
+        <div className="rounded-2xl border border-dashed border-nero-line bg-white py-10 text-center text-nero-soft">
           Tidak ada try out yang tersedia saat ini
         </div>
       )}
-    </div>
+    </section>
   );
 }

@@ -6,6 +6,8 @@ import { api, RouterOutputs } from "~/trpc/react";
 import { useRouter } from "next/navigation";
 import TryOutCard, { type TryOutData } from "~/app/_components/tryout-card";
 import { toast } from "sonner";
+import { useState } from "react";
+import { FileText } from "lucide-react";
 
 interface TryoutListProps {
   classId?: number;
@@ -16,6 +18,7 @@ type TryoutPackage = RouterOutputs["package"]["getTryoutPackages"][number];
 
 const TryoutList = ({ classId, isTka }: TryoutListProps) => {
   const router = useRouter();
+  const [filter, setFilter] = useState<"all" | TryOutData["status"]>("all");
 
   const {
     data: packages,
@@ -130,58 +133,88 @@ const TryoutList = ({ classId, isTka }: TryoutListProps) => {
   ) : isLoading ? (
     <LoadingPage />
   ) : (
-    <>
-      {/* Try Out Cards Section */}
-      <div className="flex w-full flex-col items-start space-y-4">
-        <div className="flex flex-col items-start justify-between">
-          <h3 className="text-left text-xl font-bold text-gray-900">
-            Try Out Tersedia
-          </h3>
-          <p className="text-gray-600">
-            Kerjakan Try Out mu untuk melihat hasil belajarmu!
-          </p>
-        </div>
-
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {packages?.map((pkg, index) => {
-            const tryOutData = convertPackageToTryOutData(pkg, index);
-
-            return (
-              <TryOutCard
-                key={pkg.id}
-                tryOut={tryOutData}
-                onTryOutClick={handleTryOutClick}
-                onPurchase={handlePurchase}
-              />
-            );
-          })}
-        </div>
-
-        {packages?.length === 0 && (
-          <div className="py-12 text-start text-gray-500">
-            <svg
-              className="mx-auto mb-4 h-16 w-16 text-gray-300"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-              />
-            </svg>
-            <p className="text-lg font-medium">
-              Tidak ada try out yang tersedia
-            </p>
-            <p className="text-sm">
-              Try out akan muncul di sini ketika tersedia
-            </p>
-          </div>
-        )}
+    <section>
+      <div className="mb-[18px]">
+        <h2 className="text-xl font-extrabold leading-snug">Try Out Tersedia</h2>
+        <p className="mt-1 text-nero-soft">
+          {packages?.length ?? 0} tryout siap dikerjakan.
+        </p>
       </div>
-    </>
+
+      {(() => {
+        const items = (packages ?? []).map((pkg, index) =>
+          convertPackageToTryOutData(pkg, index),
+        );
+        const filters: ["all" | TryOutData["status"], string][] = [
+          ["all", "Semua"],
+          ["available", "Tersedia"],
+          ["unpurchased", "Belum dibeli"],
+          ["upcoming", "Segera dibuka"],
+          ["completed", "Selesai"],
+        ];
+        const count = (k: "all" | TryOutData["status"]) =>
+          k === "all" ? items.length : items.filter((t) => t.status === k).length;
+        const active = count(filter) ? filter : "all";
+        const shown = active === "all" ? items : items.filter((t) => t.status === active);
+
+        return (
+          <>
+            <div
+              role="group"
+              aria-label="Filter status tryout"
+              className="mb-[18px] flex gap-2 overflow-x-auto pb-1 scrollbar-hide"
+            >
+              {filters.map(([k, label]) => (
+                <button
+                  key={k}
+                  type="button"
+                  aria-pressed={active === k}
+                  disabled={!count(k)}
+                  onClick={() => setFilter(k)}
+                  className={`flex h-[38px] shrink-0 items-center gap-2 rounded-full border-[1.5px] pl-3.5 pr-2 text-sm font-semibold transition-colors disabled:opacity-45 ${
+                    active === k
+                      ? "border-nero-deep bg-nero-deep text-white"
+                      : "border-nero-line bg-white text-nero-soft hover:border-nero-green hover:text-nero-ink disabled:hover:border-nero-line"
+                  }`}
+                >
+                  {label}
+                  <i
+                    className={`tabular grid h-6 min-w-6 place-items-center rounded-full px-[7px] text-xs font-bold not-italic ${
+                      active === k ? "bg-white/15 text-white" : "bg-nero-bg"
+                    }`}
+                  >
+                    {count(k)}
+                  </i>
+                </button>
+              ))}
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {shown.map((tryOutData) => (
+                <TryOutCard
+                  key={tryOutData.id}
+                  tryOut={tryOutData}
+                  onTryOutClick={handleTryOutClick}
+                  onPurchase={handlePurchase}
+                />
+              ))}
+            </div>
+          </>
+        );
+      })()}
+
+      {packages?.length === 0 && (
+        <div className="flex min-h-[180px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed border-nero-line bg-white p-8 text-center text-nero-soft">
+          <FileText className="mb-1.5 size-10 text-[#a9bfb2]" />
+          <b className="font-semibold text-nero-ink">
+            Tidak ada try out yang tersedia
+          </b>
+          <small className="text-[13px] text-nero-faint">
+            Try out akan muncul di sini ketika tersedia
+          </small>
+        </div>
+      )}
+    </section>
   );
 };
 

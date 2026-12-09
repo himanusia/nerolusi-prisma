@@ -1,9 +1,4 @@
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "~/app/_components/ui/card";
+import { Check } from "lucide-react";
 import { Button } from "~/app/_components/ui/button";
 
 interface PackageCardProps {
@@ -14,6 +9,7 @@ interface PackageCardProps {
   icon: React.ReactNode;
   disabled: boolean;
   onClick?: () => void;
+  ctaLabel?: string;
 }
 
 export const PackageCard = ({
@@ -24,49 +20,37 @@ export const PackageCard = ({
   icon,
   disabled,
   onClick,
+  ctaLabel = "Beli Paket",
 }: PackageCardProps) => {
   return (
-    <Card className="h-full border-gray-200 transition-shadow hover:shadow-lg">
-      <CardHeader className="pb-4 text-center">
-        <div className="mb-4 flex justify-center">{icon}</div>
-        <CardTitle className="text-xl font-bold text-gray-900">
-          {title}
-        </CardTitle>
-        <p className="text-sm text-gray-600">{description}</p>
-      </CardHeader>
-      <CardContent className="flex flex-col space-y-4">
-        <div className="text-center">
-          <div className="mb-4 flex items-center justify-center gap-2">
-            <span className="text-3xl font-bold text-orange-600">{price}</span>
-          </div>
-        </div>
+    <article className="flex h-full flex-col rounded-2xl border border-nero-line bg-white p-7">
+      <span className="grid size-[52px] place-items-center rounded-[14px] bg-nero-tint2 text-nero-green">
+        {icon}
+      </span>
+      <h2 className="mt-5 text-xl font-extrabold">{title}</h2>
+      <p className="mt-1 min-h-[42px] text-sm text-nero-soft">{description}</p>
+      <div className="tabular mb-5 mt-[18px] border-b border-nero-line pb-5 text-[32px] font-extrabold tracking-[-0.03em]">
+        {price}
+      </div>
 
-        <div className="space-y-2">
-          <h4 className="font-semibold text-gray-900">Fitur:</h4>
-          <ul className="space-y-1">
-            {features.map((feature, index) => (
-              <li
-                key={index}
-                className="flex items-start gap-2 text-sm text-gray-600"
-              >
-                <span className="mt-0.5 text-green-600">✓</span>
-                {feature}
-              </li>
-            ))}
-          </ul>
-        </div>
+      <h3 className="mb-2.5 text-sm font-bold">Fitur:</h3>
+      <ul className="flex flex-1 flex-col gap-2.5">
+        {features.map((feature, index) => (
+          <li key={index} className="flex gap-2.5 text-sm text-nero-soft">
+            <Check className="mt-px size-[18px] flex-none text-nero-green" />
+            {feature}
+          </li>
+        ))}
+      </ul>
 
-        {/* <Link href={href} target="_blank"> */}
-        <Button
-          variant="default"
-          className="w-full"
-          disabled={disabled}
-          onClick={onClick}
-        >
-          Beli Paket
-        </Button>
-        {/* </Link> */}
-      </CardContent>
-    </Card>
+      <Button
+        variant="default"
+        className="mt-7 h-[46px] w-full"
+        disabled={disabled}
+        onClick={onClick}
+      >
+        {ctaLabel}
+      </Button>
+    </article>
   );
 };

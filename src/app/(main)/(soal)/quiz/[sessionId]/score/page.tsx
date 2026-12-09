@@ -7,7 +7,6 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { getSubjectByName } from "~/app/_components/constants";
 import { Button } from "~/app/_components/ui/button";
-import { Card, CardContent } from "~/app/_components/ui/card";
 import ErrorPage from "~/app/error";
 import LoadingPage from "~/app/loading";
 import { api } from "~/trpc/react";
@@ -100,160 +99,157 @@ export default function ScorePage() {
     return <ErrorPage />;
   }
 
-  return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      {/* Header */}
-      <div className="mb-8 text-center">
-        <h1 className="mb-2 text-3xl font-bold text-[#2b8057]">
-          Hasil Drill:{" "}
-          {quizResult.subtest.topics?.name ?? quizResult.subtest.package?.name}
-        </h1>
-        <h2 className="mb-4 text-xl text-gray-700">
-          {quizResult.subtest.topics?.video.title ?? ""}
-        </h2>
-        <p className="text-gray-600">
-          Berikut adalah hasil drill soal yang telah Anda kerjakan
-        </p>
-      </div>
+  const tone =
+    scorePercantage >= 80 ? "great" : scorePercantage >= 60 ? "good" : "low";
+  const ringColor =
+    tone === "low" ? "#c2412d" : tone === "good" ? "#9a5d06" : "#2b7f57";
+  const wrong = quizResult.numQuestion - quizResult.numCorrect;
+  const topicName =
+    quizResult.subtest.topics?.name ?? quizResult.subtest.package?.name;
 
+  return (
+    <div className="nero-in mx-auto flex w-full max-w-[880px] flex-col gap-5">
       {/* Score Card */}
-      <Card className="border-[#2b8057]">
-        <CardContent className="p-8">
-          <div className="mb-6 text-center">
-            <div
-              className={`mb-2 text-6xl font-bold ${
-                scorePercantage >= 80
-                  ? "text-green-500"
-                  : scorePercantage >= 60
-                    ? "text-yellow-500"
-                    : "text-red-500"
-              }`}
+      <div className="grid items-center gap-8 rounded-2xl border border-nero-line bg-white p-6 text-center sm:p-8 md:grid-cols-[auto_minmax(0,1fr)] md:text-left">
+        <div
+          className="relative mx-auto grid size-40 place-items-center rounded-full"
+          style={{
+            background: `conic-gradient(${ringColor} ${scorePercantage || 0}%, #e2f0e8 0)`,
+          }}
+          role="img"
+          aria-label={`Skor ${scorePercantage} persen`}
+        >
+          <span className="absolute inset-[13px] rounded-full bg-white" />
+          <div className="relative text-center">
+            <b
+              className="tabular block text-[38px] font-extrabold leading-none tracking-[-0.03em]"
+              style={{ color: ringColor }}
             >
               {scorePercantage}%
-            </div>
-            <p className="text-gray-600">Skor Anda</p>
+            </b>
+            <small className="mt-1 block text-[13px] font-semibold text-nero-soft">
+              Skor
+            </small>
           </div>
+        </div>
 
-          <div className="mb-6 grid grid-cols-1 gap-6 md:grid-cols-3">
-            <div className="text-center">
-              <div className="mb-1 text-2xl font-bold text-[#2b8057]">
+        <div>
+          <h1 className="text-2xl font-extrabold leading-tight">
+            Hasil Drill: {topicName}
+          </h1>
+          <p className="mt-0.5 text-nero-soft">
+            {quizResult.subtest.topics?.video.title ??
+              "Berikut adalah hasil drill soal yang telah Anda kerjakan"}
+          </p>
+          <dl className="mt-5 grid grid-cols-3 gap-2.5">
+            <div className="rounded-xl border border-nero-line bg-nero-bg px-3.5 py-3">
+              <dt className="text-xs font-semibold text-nero-soft">Total Soal</dt>
+              <dd className="tabular text-2xl font-extrabold">
                 {quizResult.numQuestion}
-              </div>
-              <p className="text-sm text-gray-600">Total Soal</p>
+              </dd>
             </div>
-            <div className="text-center">
-              <div className="mb-1 text-2xl font-bold text-green-500">
+            <div className="rounded-xl border border-nero-line bg-nero-bg px-3.5 py-3">
+              <dt className="text-xs font-semibold text-nero-soft">Jawaban Benar</dt>
+              <dd className="tabular text-2xl font-extrabold text-nero-green">
                 {quizResult.numCorrect}
-              </div>
-              <p className="text-sm text-gray-600">Jawaban Benar</p>
+              </dd>
             </div>
-            <div className="text-center">
-              <div className="mb-1 text-2xl font-bold text-red-500">
-                {quizResult.numQuestion - quizResult.numCorrect}
-              </div>
-              <p className="text-sm text-gray-600">Jawaban Salah</p>
+            <div className="rounded-xl border border-nero-line bg-nero-bg px-3.5 py-3">
+              <dt className="text-xs font-semibold text-nero-soft">Jawaban Salah</dt>
+              <dd className="tabular text-2xl font-extrabold text-nero-red">
+                {wrong}
+              </dd>
             </div>
-          </div>
-
-          <div className="text-center text-sm text-gray-500">
+          </dl>
+          <p className="mt-4 text-sm text-nero-soft">
             Diselesaikan pada: {completedAt}
-          </div>
-        </CardContent>
-      </Card>
+          </p>
+        </div>
+      </div>
 
       {/* Performance Analysis */}
-      <Card>
-        <CardContent className="p-6">
-          <h3 className="mb-4 text-lg font-semibold text-gray-900">
-            Analisis Performa
-          </h3>
+      <div className="rounded-2xl border border-nero-line bg-white p-6">
+        <h2 className="text-[17px] font-bold">Analisis Performa</h2>
 
-          <div className="space-y-3">
-            {scorePercantage >= 80 && (
-              <div className="flex items-center gap-3 rounded-lg bg-green-50 p-3">
-                <div className="text-xl text-green-500">🎉</div>
-                <div>
-                  <p className="font-medium text-green-800">Excellent!</p>
-                  <p className="text-sm text-green-600">
-                    Anda telah menguasai{" "}
-                    {`${quizResult.subtest.type === "materi" ? "materi" : "tryout"}`}{" "}
-                    {quizResult.subtest.topics?.name ??
-                      quizResult.subtest.package?.name}{" "}
-                    dengan sangat baik!
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {scorePercantage >= 60 && scorePercantage < 80 && (
-              <div className="flex items-center gap-3 rounded-lg bg-yellow-50 p-3">
-                <div className="text-xl text-yellow-500">👍</div>
-                <div>
-                  <p className="font-medium text-yellow-800">Good Job!</p>
-                  <p className="text-sm text-yellow-600">
-                    Pemahaman Anda cukup baik, terus tingkatkan lagi!
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {scorePercantage < 60 && (
-              <div className="flex items-center gap-3 rounded-lg bg-red-50 p-3">
-                <div className="text-xl text-red-500">💪</div>
-                <div>
-                  <p className="font-medium text-red-800">Keep Trying!</p>
-                  <p className="text-sm text-red-600">
-                    Jangan menyerah! Ulangi video dan coba drill lagi.
-                  </p>
-                </div>
-              </div>
-            )}
+        <div
+          className={`mt-3.5 flex items-start gap-4 rounded-xl p-4 ${
+            tone === "low"
+              ? "bg-nero-red-tint"
+              : tone === "good"
+                ? "bg-[#fdf3df]"
+                : "bg-nero-tint"
+          }`}
+        >
+          <span
+            className={`grid size-11 shrink-0 place-items-center rounded-xl text-xl ${
+              tone === "low"
+                ? "bg-nero-red"
+                : tone === "good"
+                  ? "bg-nero-amber"
+                  : "bg-nero-green"
+            }`}
+            aria-hidden="true"
+          >
+            {tone === "great" ? "🎉" : tone === "good" ? "👍" : "💪"}
+          </span>
+          <div>
+            <b className="block text-[17px]">
+              {tone === "great"
+                ? "Excellent!"
+                : tone === "good"
+                  ? "Good Job!"
+                  : "Keep Trying!"}
+            </b>
+            <p className="mt-0.5 text-nero-soft">
+              {tone === "great" &&
+                `Anda telah menguasai ${quizResult.subtest.type === "materi" ? "materi" : "tryout"} ${topicName} dengan sangat baik!`}
+              {tone === "good" &&
+                "Pemahaman Anda cukup baik, terus tingkatkan lagi!"}
+              {tone === "low" &&
+                "Jangan menyerah! Ulangi video dan coba drill lagi."}
+            </p>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       {/* Action Buttons */}
-      <div className="flex flex-col justify-center gap-4 sm:flex-row">
+      <div className="flex flex-wrap gap-2.5">
         <Link href={`/quiz/${sessionIdString}`}>
-          <Button className="bg-[#2b8057] text-white hover:bg-[#1f5a40]">
+          <Button className="h-[46px] px-5">
             {/* TODO: Add review functionality */}
-            🔄 Review
+            Review Jawaban
           </Button>
         </Link>
+
+        {quizResult.subtest.type === "materi" && (
+          <Button
+            variant="outline"
+            className="h-[46px] px-5"
+            onClick={() =>
+              goToQuizSession(
+                quizResult.subtest.id,
+                quizResult.subtest.duration,
+              )
+            }
+          >
+            Try Again
+          </Button>
+        )}
 
         <Link
           href={`${quizResult.subtest.type === "materi" ? `/video/materi/${subjectSlug}` : `/tryout/${quizResult.subtest.package?.id}`}`}
         >
-          <Button
-            variant="outline"
-            className="border-[#2b8057] text-[#2b8057] hover:bg-[#2b8057] hover:text-white"
-          >
-            📚 Kembali ke{" "}
+          <Button variant="outline" className="h-[46px] px-5">
+            Kembali ke{" "}
             {`${quizResult.subtest.type === "materi" ? "Materi" : "Tryout"}`}
           </Button>
         </Link>
         {quizResult.subtest.type === "materi" && (
-          <>
-            <Link href={`/video/${quizResult.subtest.topics?.videoId}`}>
-              <Button
-                variant="outline"
-                className="border-gray-300 text-gray-600 hover:bg-gray-50"
-              >
-                📺 Tonton Ulang Video
-              </Button>
-            </Link>
-            <Button
-              className="bg-[#2b8057] text-white hover:bg-[#1f5a40]"
-              onClick={() =>
-                goToQuizSession(
-                  quizResult.subtest.id,
-                  quizResult.subtest.duration,
-                )
-              }
-            >
-              📝 Try Again
+          <Link href={`/video/${quizResult.subtest.topics?.videoId}`}>
+            <Button variant="outline" className="h-[46px] px-5">
+              Tonton Ulang Video
             </Button>
-          </>
+          </Link>
         )}
       </div>
     </div>

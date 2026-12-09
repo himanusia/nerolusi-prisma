@@ -1,10 +1,13 @@
 "use client";
 
+import { CalendarDays, ArrowLeft } from "lucide-react";
+
 interface TryoutHeaderProps {
   packageName: string;
   startDate: Date | string;
   endDate: Date | string;
   onBack: () => void;
+  children?: React.ReactNode;
 }
 
 export function TryoutHeader({
@@ -12,30 +15,26 @@ export function TryoutHeader({
   startDate,
   endDate,
   onBack,
+  children,
 }: TryoutHeaderProps) {
   return (
-    <div className="mb-4">
+    <>
       <button
+        type="button"
         onClick={onBack}
-        className="mb-5 rounded-md border border-gray-300 px-4 py-2 text-sm font-medium hover:bg-gray-50"
+        className="-mb-6 -ml-2 inline-flex h-9 items-center gap-1.5 self-start rounded-[10px] pl-2 pr-3 text-sm font-semibold text-nero-soft transition-colors hover:bg-nero-tint hover:text-nero-ink"
       >
-        ← Kembali
+        <ArrowLeft className="size-[18px]" />
+        Kembali
       </button>
 
-      <div className="flex flex-col items-center justify-center">
-        <h1 className="mb-2 text-center text-3xl font-bold text-gray-800">
-          {packageName}
-        </h1>
-
-        <div className="flex w-fit items-center gap-2 rounded-lg bg-green-100 px-4 py-2 text-green-700">
-          <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
-            <path
-              fillRule="evenodd"
-              d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z"
-              clipRule="evenodd"
-            />
-          </svg>
-          <span className="text-sm font-bold">
+      <section className="flex flex-wrap items-center justify-between gap-x-10 gap-y-6 rounded-2xl border border-nero-line bg-white p-5 sm:p-7">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-extrabold leading-tight sm:text-[28px]">
+            {packageName}
+          </h1>
+          <p className="mt-1.5 flex items-center gap-2 text-sm text-nero-soft">
+            <CalendarDays className="size-4 shrink-0" />
             {new Date(startDate).toLocaleDateString("id-ID", {
               day: "numeric",
               month: "long",
@@ -46,9 +45,12 @@ export function TryoutHeader({
               month: "long",
               year: "numeric",
             })}
-          </span>
+          </p>
         </div>
-      </div>
-    </div>
+        <div className="flex w-full flex-wrap items-center justify-between gap-x-7 gap-y-4 sm:w-auto">
+          {children}
+        </div>
+      </section>
+    </>
   );
 }

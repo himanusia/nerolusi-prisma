@@ -23,9 +23,9 @@ export default function DaftarRekaman({ mode }: DaftarRekamanProps) {
   if (videosLoading) {
     return (
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="h-16 w-full animate-pulse rounded-md bg-gray-200" />
-        <div className="h-16 w-full animate-pulse rounded-md bg-gray-200" />
-        <div className="h-16 w-full animate-pulse rounded-md bg-gray-200" />
+        <div className="h-48 w-full animate-pulse rounded-[14px] bg-nero-tint2" />
+        <div className="h-48 w-full animate-pulse rounded-[14px] bg-nero-tint2" />
+        <div className="h-48 w-full animate-pulse rounded-[14px] bg-nero-tint2" />
       </div>
     );
   }
@@ -40,7 +40,7 @@ export default function DaftarRekaman({ mode }: DaftarRekamanProps) {
           description={item.description}
           url={item.url}
           createdAt={new Date(item.createdAt)}
-          className="bg-gray-100"
+          className="bg-white"
         />
       ))}
     </div>

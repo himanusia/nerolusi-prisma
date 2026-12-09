@@ -33,7 +33,7 @@ export function SubmitConfirmationDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[400px] sm:max-w-[500px]">
         <DialogHeader>
-          <DialogTitle className="text-center text-2xl font-bold text-gray-800">
+          <DialogTitle className="text-left text-xl font-extrabold">
             Yakin ingin mengakhiri?
           </DialogTitle>
         </DialogHeader>
@@ -77,11 +77,11 @@ export function SubmitConfirmationDialog({
           {allAnswered ? (
             <></>
           ) : (
-            <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
+            <div className="rounded-xl bg-[#fdf3df] p-4 text-[#6f4304]">
               <div className="flex items-start gap-2">
                 <div className="flex-1">
-                  <p className="mb-1 font-bold text-amber-900">Perhatian!</p>
-                  <p className="text-sm text-amber-800">
+                  <p className="mb-0.5 font-bold">Perhatian!</p>
+                  <p className="text-sm">
                     Masih ada {unansweredCount} soal yang belum dijawab. Soal
                     yang belum dijawab akan dianggap kosong.
                   </p>
@@ -90,8 +90,8 @@ export function SubmitConfirmationDialog({
             </div>
           )}
 
-          <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
-            <p className="text-center text-xs text-gray-600">
+          <div>
+            <p className="text-sm text-nero-soft">
               Setelah dikumpulkan, Anda tidak dapat mengubah jawaban lagi
             </p>
           </div>
@@ -101,7 +101,7 @@ export function SubmitConfirmationDialog({
           <Button
             variant="outline"
             onClick={() => onOpenChange(false)}
-            className="flex-1"
+            className="h-[46px] flex-1"
             disabled={isSubmitting}
           >
             Periksa Lagi
@@ -111,7 +111,7 @@ export function SubmitConfirmationDialog({
             onClick={() => {
               onConfirm();
             }}
-            className="flex-1 bg-[#2b8057] hover:bg-[#2b8057]/90"
+            className="h-[46px] flex-1"
             disabled={isSubmitting}
           >
             {isSubmitting ? "Mengumpulkan..." : "Ya, Kumpulkan"}

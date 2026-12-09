@@ -21,11 +21,11 @@ export default function InformasiUtama({
   };
 
   return (
-    <div className="relative left-1/2 -ml-[50vw] flex w-screen flex-col items-center gap-6 border-t border-[#acaeba] bg-gradient-to-b from-[#bbdefb] via-white to-white px-[30px] py-6 md:px-[100px] lg:flex-row">
+    <div className="nero-in flex flex-col items-center gap-6 rounded-2xl border border-nero-line bg-white p-5 sm:p-6 lg:flex-row">
       {/* Video Player */}
       <div className="w-full lg:w-3/5">
         <div className="relative w-full">
-          <div className="aspect-video overflow-hidden rounded-lg shadow-lg">
+          <div className="aspect-video overflow-hidden rounded-[14px] bg-nero-deep">
             {youtubeId ? (
               <iframe
                 className="h-full w-full"
@@ -35,10 +35,10 @@ export default function InformasiUtama({
                 allowFullScreen
               ></iframe>
             ) : (
-              <div className="flex h-full w-full items-center justify-center bg-gray-200">
+              <div className="flex h-full w-full items-center justify-center bg-nero-deep text-[#c4e2d3]">
                 <div className="text-center">
                   <div className="mb-4 text-4xl">🎥</div>
-                  <p className="text-gray-600">No video available</p>
+                  <p>No video available</p>
                 </div>
               </div>
             )}
@@ -49,10 +49,10 @@ export default function InformasiUtama({
       {/* Information Panel */}
       <div className="flex w-full flex-col justify-center space-y-4 lg:w-2/3">
         <div className="text-center lg:text-left">
-          <h1 className="text-2xl font-bold text-gray-900 lg:text-2xl">
+          <h1 className="text-2xl font-extrabold">
             {title}
           </h1>
-          <p className="mb-6 text-lg text-gray-600">{description}</p>
+          <p className="mb-6 text-lg text-nero-soft">{description}</p>
           {/* <Button variant="default" onClick={handleWatchMore}>
             Watch More &gt;
           </Button> */}

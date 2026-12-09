@@ -52,13 +52,13 @@ export function SubtestDialog({
         <DialogHeader>
           <DialogTitle className="text-center">
             {isSubmitted ? (
-              <p className="text-2xl font-bold text-black">
+              <p className="text-2xl font-extrabold">
                 {isPackageEndDatePassed
                   ? "Lihat Pembahasan"
                   : "Subtest Selesai"}
               </p>
             ) : (
-              <p className="text-2xl font-bold text-black">Sudah siap?</p>
+              <p className="text-2xl font-extrabold">Sudah siap?</p>
             )}
           </DialogTitle>
         </DialogHeader>
@@ -67,12 +67,12 @@ export function SubtestDialog({
           {isSubmitted ? (
             <>
               <div>
-                <h3 className="-mt-4 text-2xl font-bold text-black">
+                <h3 className="-mt-4 text-2xl font-extrabold">
                   {subtest.type.toUpperCase()}
                 </h3>
-                <p className="text-gray-600">{subtestName.full}</p>
+                <p className="text-nero-soft">{subtestName.full}</p>
                 {subtest.quizSession?.[0]?.score && (
-                  <p className="text-lg font-semibold text-green-600">
+                  <p className="text-lg font-semibold text-nero-green">
                     Score: {subtest.quizSession[0].score} |{" "}
                     {subtest.quizSession[0].numCorrect}/
                     {subtest.quizSession[0].numQuestion}
@@ -83,7 +83,7 @@ export function SubtestDialog({
               {isPackageEndDatePassed ? (
                 <Button
                   variant="default"
-                  className="max-w-lg"
+                  className="h-12 w-full"
                   onClick={() => {
                     onOpenChange(false);
                     onViewResults(subtest.id);
@@ -92,7 +92,7 @@ export function SubtestDialog({
                   Lihat Pembahasan
                 </Button>
               ) : (
-                <div className="text-sm text-gray-500">
+                <div className="text-sm text-nero-soft">
                   <p>Pembahasan akan tersedia setelah:</p>
                   <p className="font-semibold">
                     {new Date(packageEndDate).toLocaleDateString("id-ID", {
@@ -107,15 +107,15 @@ export function SubtestDialog({
           ) : (
             <>
               <div>
-                <p className="-mt-4 text-2xl font-bold text-black">
+                <p className="-mt-4 text-2xl font-extrabold">
                   {subtest.type.toUpperCase()}
                 </p>
-                <p className="text-gray-600">{subtestName.full}</p>
+                <p className="text-nero-soft">{subtestName.full}</p>
 
                 <div className="flex flex-col items-center gap-2">
                   <div className="flex items-center gap-2">
                     <svg
-                      className="h-5 w-5 text-gray-600"
+                      className="h-5 w-5 text-nero-soft"
                       fill="currentColor"
                       viewBox="0 0 20 20"
                     >
@@ -132,7 +132,7 @@ export function SubtestDialog({
 
                   <div className="flex items-center gap-2">
                     <svg
-                      className="h-5 w-5 text-gray-600"
+                      className="h-5 w-5 text-nero-soft"
                       fill="currentColor"
                       viewBox="0 0 20 20"
                     >
@@ -151,7 +151,7 @@ export function SubtestDialog({
 
               <Button
                 variant="default"
-                className="max-w-md font-normal"
+                className="h-12 w-full"
                 onClick={() => {
                   onOpenChange(false);
                   onStartSubtest(subtest.id, subtest.duration);

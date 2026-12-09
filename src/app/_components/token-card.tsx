@@ -84,31 +84,19 @@ export default function TokenCard({ tokenAmount, isMini }: TokenCardProps) {
   return (
     <>
       {isMini ? (
-        <div className="flex max-w-[150px] items-center rounded-lg border border-gray-500 bg-[#e9e6ef]">
-          <div className="md:text-md flex flex-1 flex-col items-center justify-center rounded-lg bg-white px-4 py-2 text-xs">
-            {/* border-r border-gray-500 */}
-            <h3 className="text-center">Token TryOut</h3>
-            <div className="flex items-center justify-center">
-              <img
-                src="/coinstack.png"
-                alt="Token Icon"
-                className="mb-1 size-6"
-              />
-              <span className="ml-1 text-gray-700">:</span>
-              <span className="ml-2 text-xl font-bold text-gray-700">
-                {tokenAmount}
-              </span>
-            </div>
-          </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="rounded-none bg-transparent hover:bg-transparent"
+        <div className="inline-flex h-11 items-center rounded-xl border border-nero-line bg-white pl-3">
+          <img src="/coinstack.png" alt="" className="size-[22px] rounded-full object-cover" />
+          <span className="ml-2 text-[13px] text-nero-soft max-sm:hidden">Token</span>
+          <strong className="tabular ml-1.5 mr-3 text-[17px]">{tokenAmount}</strong>
+          <button
+            type="button"
+            aria-label="Beli token"
+            className="grid h-full w-[42px] place-items-center rounded-r-xl border-l border-nero-line text-nero-green transition-colors hover:bg-nero-tint disabled:opacity-50"
             onClick={() => setShowTokenDialog(true)}
             disabled={isRedirecting || isPricingLoading || isPricingError}
           >
-            <Plus className="h-4 w-4 font-bold text-[#615e52]" />
-          </Button>
+            <Plus className="h-4 w-4" />
+          </button>
         </div>
       ) : (
         <PackageCard
@@ -122,7 +110,8 @@ export default function TokenCard({ tokenAmount, isMini }: TokenCardProps) {
             "Pembayaran cepat dan aman",
             "Dukungan pelanggan responsif",
           ]}
-          icon={<RiCoinsLine className="h-16 w-16 text-yellow-600" />}
+          icon={<RiCoinsLine className="size-[26px]" />}
+          ctaLabel="Beli Token"
           onClick={() => setShowTokenDialog(true)}
           disabled={isRedirecting || isPricingLoading || isPricingError}
         />
@@ -130,13 +119,14 @@ export default function TokenCard({ tokenAmount, isMini }: TokenCardProps) {
 
       {/* Token Purchase Dialog */}
       {showTokenDialog && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
-          <div className="mx-4 max-h-[90vh] w-full max-w-md overflow-y-auto rounded-xl bg-white p-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0d1b14]/40">
+          <div className="nero-pop mx-4 max-h-[90vh] w-full max-w-[440px] overflow-y-auto rounded-[18px] bg-white p-7 shadow-[0_30px_60px_-20px_rgba(13,27,20,.4)]">
             <div className="mb-6 flex items-center justify-between">
-              <h3 className="text-xl font-bold text-gray-900">Beli Token</h3>
+              <h3 className="text-xl font-extrabold">Beli Token</h3>
               <button
                 onClick={() => setShowTokenDialog(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-red-500 font-bold text-white transition-colors hover:bg-red-600"
+                aria-label="Tutup"
+                className="flex h-[38px] w-[38px] items-center justify-center rounded-[10px] text-nero-soft transition-colors hover:bg-nero-tint hover:text-nero-green"
               >
                 ✕
               </button>
@@ -152,10 +142,10 @@ export default function TokenCard({ tokenAmount, isMini }: TokenCardProps) {
                 {tokenPackages.map((pkg) => (
                   <div
                     key={pkg.amount}
-                    className={`cursor-pointer rounded-lg border p-4 transition-all ${
+                    className={`cursor-pointer rounded-xl border-[1.5px] p-4 transition-all ${
                       selectedTokens === pkg.amount
-                        ? "border-green-500 bg-green-50"
-                        : "border-gray-200 hover:border-gray-300"
+                        ? "border-nero-green bg-nero-tint"
+                        : "border-nero-line hover:border-[#a6c8b4]"
                     }`}
                     onClick={() => handleTokenSelect(pkg.amount)}
                   >
@@ -164,7 +154,7 @@ export default function TokenCard({ tokenAmount, isMini }: TokenCardProps) {
                         <div
                           className={`flex h-4 w-4 items-center justify-center rounded-full border-2 ${
                             selectedTokens === pkg.amount
-                              ? "border-green-500 bg-green-500"
+                              ? "border-nero-green bg-nero-green"
                               : "border-gray-300"
                           }`}
                         >
@@ -186,7 +176,7 @@ export default function TokenCard({ tokenAmount, isMini }: TokenCardProps) {
                         </div>
                       </div>
                       <div className="text-right">
-                        <div className="font-bold text-green-600">
+                        <div className="tabular font-bold text-nero-green">
                           Rp {pkg.price.toLocaleString("id-ID")}
                         </div>
                       </div>
@@ -197,7 +187,7 @@ export default function TokenCard({ tokenAmount, isMini }: TokenCardProps) {
             </div>
 
             {/* Selected Package Summary */}
-            <div className="mb-6 rounded-lg bg-gray-50 p-4">
+            <div className="mb-6 rounded-xl border border-nero-line bg-nero-bg p-4">
               <h4 className="mb-2 font-semibold">Ringkasan Pembelian</h4>
               {(() => {
                 const selectedPkg = tokenPackages.find(

@@ -8,9 +8,13 @@ export default withUt({
   theme: {
     extend: {
       fontFamily: {
-        sans: ["var(--font-geist-sans)", ...fontFamily.sans],
+        sans: ["var(--font-jakarta)", ...fontFamily.sans],
+      },
+      boxShadow: {
+        nero: "0 10px 24px -16px rgba(18,64,44,.6)",
       },
       borderRadius: {
+        nero: "16px",
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
@@ -45,6 +49,22 @@ export default withUt({
         destructive: {
           DEFAULT: "hsl(var(--destructive))",
           foreground: "hsl(var(--destructive-foreground))",
+        },
+        nero: {
+          green: "#2b7f57",
+          lit: "#32b274",
+          deep: "#12402c",
+          tint: "#eef6f1",
+          tint2: "#e2f0e8",
+          ink: "#0d1b14",
+          soft: "#4c5b53",
+          faint: "#7a8780",
+          line: "#dfe7e2",
+          bg: "#f7faf8",
+          amber: "#f0ad2c",
+          "amber-ink": "#9a5d06",
+          red: "#c2412d",
+          "red-tint": "#fcefec",
         },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",

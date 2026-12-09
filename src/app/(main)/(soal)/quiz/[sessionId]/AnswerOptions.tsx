@@ -36,12 +36,12 @@ export function AnswerOptions({
     return (
       <div className="space-y-4">
         <div>
-          <label className="mb-2 block text-sm font-medium text-gray-700">
+          <label className="mb-2 block text-sm font-semibold text-nero-soft">
             Jawaban Anda:
           </label>
           <textarea
             rows={4}
-            className="w-full rounded-lg border p-3 text-sm"
+            className="w-full rounded-xl border-[1.5px] border-nero-line p-3 text-sm outline-none transition-colors focus:border-nero-green focus:ring-[3px] focus:ring-nero-lit/20"
             placeholder="Tulis jawaban Anda di sini..."
             value={typeof selectedAnswer === "string" ? selectedAnswer : ""}
             onChange={(e) => onAnswerChange(question.id, e.target.value)}
@@ -65,13 +65,13 @@ export function AnswerOptions({
                 <div
                   className={`rounded-lg border p-4 ${
                     isCorrect
-                      ? "border-green-200 bg-green-50"
-                      : "border-red-200 bg-red-50"
+                      ? "border-nero-green bg-nero-tint"
+                      : "border-nero-red bg-nero-red-tint"
                   }`}
                 >
                   <label
                     className={`mb-2 block text-sm font-medium ${
-                      isCorrect ? "text-green-800" : "text-red-800"
+                      isCorrect ? "text-nero-deep" : "text-nero-red"
                     }`}
                   >
                     Jawaban Anda: {isCorrect ? "(Benar)" : "(Salah)"}
@@ -84,8 +84,8 @@ export function AnswerOptions({
             })()}
 
             {/* Correct Answer */}
-            <div className="rounded-lg border border-green-200 bg-green-50 p-4">
-              <label className="mb-2 block text-sm font-medium text-green-800">
+            <div className="rounded-lg border border-nero-green bg-nero-tint p-4">
+              <label className="mb-2 block text-sm font-medium text-nero-deep">
                 Jawaban Benar:
               </label>
               <div className="rounded-lg bg-white p-3 text-gray-900">
@@ -119,19 +119,19 @@ export function AnswerOptions({
         return (
           <label
             key={answer.id}
-            className={`flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-colors ${
+            className={`flex cursor-pointer items-center gap-3.5 rounded-xl border-[1.5px] px-4 py-3.5 text-[15px] leading-snug transition-colors ${
               isCorrect
                 ? isSelected
-                  ? "border-green-200 bg-green-50"
+                  ? "border-nero-green bg-nero-tint"
                   : isWrong
-                    ? "border-red-200 bg-red-50"
-                    : "border-gray-200 bg-gray-50"
+                    ? "border-nero-red bg-nero-red-tint"
+                    : "border-nero-line bg-nero-bg"
                 : isSelected
                   ? isWrong
-                    ? "border-red-200 bg-red-50"
-                    : "border-gray-200 hover:bg-gray-50"
-                  : "border-gray-200 hover:bg-gray-50"
-            } ${!(isQuizEnded && isUserRole) ? "hover:border-[#2b8057]" : ""}`}
+                    ? "border-nero-red bg-nero-red-tint"
+                    : "border-nero-green bg-nero-tint"
+                  : "border-nero-line hover:border-[#a6c8b4] hover:bg-nero-bg"
+            } ${isQuizEnded && isUserRole ? "cursor-default" : ""}`}
           >
             <Input
               type={isMultipleAnswer ? "checkbox" : "radio"}
@@ -150,47 +150,27 @@ export function AnswerOptions({
                   : onSingleAnswerSelect(question.id, answer.id)
               }
             />
-            <div
-              className={`mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center ${
-                isMultipleAnswer ? "rounded" : "rounded-full"
-              } border-2 ${
+            <span
+              className={`flex size-8 flex-shrink-0 items-center justify-center border-[1.5px] text-sm font-bold transition-colors ${
+                isMultipleAnswer ? "rounded-lg" : "rounded-full"
+              } ${
                 isSelected
                   ? isCorrect
-                    ? "border-green-500 bg-green-500"
+                    ? "border-nero-green bg-nero-green text-white"
                     : isWrong
-                      ? "border-red-500 bg-red-500"
-                      : "border-[#2b8057] bg-[#2b8057]"
-                  : "border-gray-300 bg-white"
+                      ? "border-nero-red bg-nero-red text-white"
+                      : "border-nero-green bg-nero-green text-white"
+                  : isCorrect
+                    ? "border-nero-green bg-nero-green text-white"
+                    : "border-nero-line bg-white text-nero-soft"
               }`}
             >
-              {isSelected &&
-                (isMultipleAnswer ? (
-                  <CheckCircle
-                    className={`h-4 w-4 ${
-                      isCorrect || isWrong ? "text-white" : "text-white"
-                    }`}
-                  />
-                ) : (
-                  <div
-                    className={`h-2 w-2 rounded-full ${
-                      isCorrect || isWrong ? "bg-white" : "bg-white"
-                    }`}
-                  />
-                ))}
-            </div>
-            <div className="flex-1">
-              <div className="mb-1 flex items-center gap-2">
-                <span className="font-medium">
-                  {String.fromCharCode(65 + answer.index)}.
-                </span>
-                {isCorrect && (
-                  <CheckCircle className="h-4 w-4 text-green-600" />
-                )}
-              </div>
-              <div className="flex rounded-lg border border-gray-200 px-3 py-4">
-                {answer.content}
-              </div>
-            </div>
+              {String.fromCharCode(65 + answer.index)}
+            </span>
+            <span className="min-w-0 flex-1">{answer.content}</span>
+            {isCorrect && (
+              <CheckCircle className="h-5 w-5 flex-shrink-0 text-nero-green" />
+            )}
           </label>
         );
       })}

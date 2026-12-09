@@ -26,14 +26,21 @@ export default function TryoutListPage() {
   // }
 
   return (
-    <div className="w-full space-y-6">
-      <div className="rounded-[10px] bg-[#e9e6ef] p-3">
+    <div className="nero-in flex w-full flex-col gap-10">
+      <section className="flex flex-wrap items-center justify-between gap-6">
         <div className="flex items-center gap-4">
-          <TbTargetArrow className="h-20 w-20 text-[#2b8057]" />
-          <h1 className="text-3xl font-bold text-[#2b8057]">Try Out</h1>
+          <span className="grid size-[52px] shrink-0 place-items-center rounded-[14px] bg-nero-deep text-white">
+            <TbTargetArrow className="size-[26px]" />
+          </span>
+          <div>
+            <h1 className="text-2xl font-extrabold leading-tight sm:text-[28px]">Try Out</h1>
+            <p className="text-nero-soft">
+              Kerjakan Try Out mu untuk melihat hasil belajarmu!
+            </p>
+          </div>
         </div>
-      </div>
-      <TokenCard tokenAmount={userTokens} isMini />
+        <TokenCard tokenAmount={userTokens} isMini />
+      </section>
 
       <TryoutList isTka={true} />
     </div>

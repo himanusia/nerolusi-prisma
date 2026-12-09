@@ -6,10 +6,10 @@ export function getProgressColor(
 ) {
   const percentage =
     totalQuestions > 0 ? (correctAnswers / totalQuestions) * 100 : 0;
-  if (percentage >= 70) return { fill: "bg-[#278d46]", bg: "bg-[#82d6b9]" };
-  if (percentage >= 60) return { fill: "bg-[#84b338]", bg: "bg-[#d8ff9a]" };
-  if (percentage >= 50) return { fill: "bg-[#ceb13c]", bg: "bg-[#ffde59]" };
-  return { fill: "bg-[#ffa898]", bg: "bg-[#ffd5d5]" };
+  if (percentage >= 70) return { fill: "bg-nero-green", bg: "bg-nero-tint2" };
+  if (percentage >= 60) return { fill: "bg-[#84b338]", bg: "bg-[#eef6dc]" };
+  if (percentage >= 50) return { fill: "bg-[#d38b10]", bg: "bg-[#fdf1dc]" };
+  return { fill: "bg-nero-red", bg: "bg-nero-red-tint" };
 }
 
 interface SubtestScoreItemProps {
@@ -35,93 +35,57 @@ export function SubtestScoreItem({
   isCompleted,
   isPackageEndDatePassed,
 }: SubtestScoreItemProps) {
+  const showDetail = isPackageEndDatePassed && isCompleted;
+  const pct =
+    totalQuestions > 0 ? Math.min((correctAnswers / totalQuestions) * 100, 100) : 0;
+  const color = getProgressColor(correctAnswers, totalQuestions);
+
   return (
-    <div className="border-b-2 border-black bg-white py-4 last:border-b-0">
-      <div className="flex items-start justify-between">
-        {/* Left Side */}
-        <div className="mr-1 flex-1 md:mr-3">
-          {/* Subtest name and score cards */}
-          <div className="mb-4 flex items-center justify-between">
-            <div className="flex-1">
-              <h3 className="text-md mb-1 font-bold text-gray-800 md:text-2xl">
-                {subtestShort}
-              </h3>
-              <p className="hidden text-sm font-bold text-gray-800 md:block">
-                {subtestFull}
-              </p>
-            </div>
-
-            {/* Score Cards */}
-            {isPackageEndDatePassed && isCompleted && (
-              <div className="ml-2 flex items-center justify-center gap-1 md:gap-3">
-                <div className="min-w-[60px] max-w-[60px] rounded-lg bg-[#e9fff4] px-2 py-2 text-center md:min-w-[70px] md:max-w-[70px]">
-                  <div className="text-xs font-bold text-[#1f773a] md:text-sm">
-                    Benar
-                  </div>
-                  <div className="text-lg font-bold text-[#1f773a] md:text-xl">
-                    {correctAnswers}
-                  </div>
-                </div>
-                <div className="min-w-[60px] max-w-[60px] rounded-lg bg-[#ffebeb] px-2 py-2 text-center md:min-w-[70px] md:max-w-[70px]">
-                  <div className="text-xs font-bold text-[#811515] md:text-sm">
-                    Salah
-                  </div>
-                  <div className="text-lg font-bold text-[#811515] md:text-xl">
-                    {wrongAnswers}
-                  </div>
-                </div>
-                <div className="min-w-[60px] max-w-[65px] rounded-lg bg-[#f2f2f2] px-2 py-2 text-center md:min-w-[70px] md:max-w-[70px]">
-                  <div className="text-xs font-bold text-[#545454] md:text-sm">
-                    Kosong
-                  </div>
-                  <div className="text-lg font-bold text-[#545454] md:text-xl">
-                    {emptyAnswers}
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Progress Bar */}
-          {isPackageEndDatePassed && isCompleted && (
-            <div
-              className={`h-3 w-full rounded-full ${getProgressColor(correctAnswers, totalQuestions).bg}`}
-            >
-              <div
-                className={`h-3 rounded-full ${getProgressColor(correctAnswers, totalQuestions).fill}`}
-                style={{
-                  width: `${totalQuestions > 0 ? Math.min((correctAnswers / totalQuestions) * 100, 100) : 0}%`,
-                }}
-              ></div>
-            </div>
-          )}
-
-          {/* Status Messages */}
-          {!isPackageEndDatePassed && isCompleted && (
-            <div className="mt-4 text-sm italic text-gray-500">
-              Skor detail akan tersedia setelah tryout berakhir
-            </div>
-          )}
-
-          {!isCompleted && (
-            <div className="mt-4 text-sm italic text-gray-500">
-              Subtest belum diselesaikan
-            </div>
-          )}
+    <li className="border-t border-nero-line first:border-t-0">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-1 py-3.5 md:grid-cols-[minmax(0,1fr)_auto_140px_48px]">
+        <div className="min-w-0">
+          <b className="block text-[15px] font-semibold">{subtestShort}</b>
+          <small className="block truncate text-[13px] text-nero-soft">
+            {subtestFull}
+            {!isCompleted && " · belum dikerjakan"}
+          </small>
         </div>
 
-        {/* Right Side - Score Display */}
-        <div className="flex h-[88px] min-w-[75px] max-w-[80px] flex-col items-center justify-center self-start rounded-lg bg-[#f2f2f2] px-3 py-2 text-center md:h-[92px] md:min-w-[80px] md:max-w-[80px]">
-          <div className="text-lg font-bold text-[#545454]">Skor</div>
-          <div className="text-3xl font-bold text-[#545454] md:text-4xl">
-            {isPackageEndDatePassed && isCompleted
-              ? Math.round(score)
-              : isCompleted
-                ? "✓"
-                : "--"}
+        <b className="tabular col-start-2 row-start-1 text-right text-lg font-extrabold md:col-start-4">
+          {showDetail ? Math.round(score) : isCompleted ? "✓" : "--"}
+        </b>
+
+        {showDetail && (
+          <div className="col-span-2 flex gap-1.5 md:col-span-1 md:col-start-2 md:row-start-1">
+            <span className="tabular rounded-lg bg-nero-tint2 px-2 py-1 text-xs font-bold text-nero-green">
+              Benar {correctAnswers}
+            </span>
+            <span className="tabular rounded-lg bg-nero-red-tint px-2 py-1 text-xs font-bold text-nero-red">
+              Salah {wrongAnswers}
+            </span>
+            <span className="tabular rounded-lg bg-[#eef1ef] px-2 py-1 text-xs font-bold text-nero-soft">
+              Kosong {emptyAnswers}
+            </span>
           </div>
-        </div>
+        )}
+
+        {showDetail && (
+          <div
+            className={`col-span-2 h-2 overflow-hidden rounded-full md:col-span-1 md:col-start-3 md:row-start-1 ${color.bg}`}
+          >
+            <span
+              className={`block h-full rounded-full ${color.fill}`}
+              style={{ width: `${pct}%` }}
+            />
+          </div>
+        )}
+
+        {!isPackageEndDatePassed && isCompleted && (
+          <p className="col-span-2 text-[13px] text-nero-faint">
+            Skor detail akan tersedia setelah tryout berakhir
+          </p>
+        )}
       </div>
-    </div>
+    </li>
   );
 }

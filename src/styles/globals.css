@@ -67,7 +67,48 @@
 }
 
 * {
-  font-family: "Inter", sans-serif;
+  font-family: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+::selection {
+  background: #f0ad2c;
+  color: #0d1b14;
+}
+
+html {
+  scrollbar-color: #b9cbc0 transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Animasi masuk halaman (desain baru) */
+@keyframes nero-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.nero-in {
+  animation: nero-in 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes nero-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+.nero-pop {
+  animation: nero-pop 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
 }
 
 .tiptap.ProseMirror {

@@ -16,9 +16,9 @@ export default async function layout({
 
   return (
     <ModeProvider>
-      <div className="size-full">
+      <div className="min-h-screen w-full bg-nero-bg">
         <Navbar />
-        <div className="container mx-auto max-w-7xl p-4">{children}</div>
+        <div className="mx-auto max-w-[1200px] px-5 pb-16 pt-6 sm:px-8 sm:pt-10">{children}</div>
       </div>
     </ModeProvider>
   );

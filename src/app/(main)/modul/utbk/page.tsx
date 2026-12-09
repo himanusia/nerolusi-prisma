@@ -11,47 +11,55 @@ export default function ModulPage() {
   const catatanSubjects = getUTBKSubjects();
   return (
     // redirect("/modul/materi"),
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-col">
-        <h2 className="text-xl font-bold">
-          <span className="text-green-600">Belajar UTBK sekarang </span> dengan
+    <div className="flex flex-col gap-10">
+      <section className="flex flex-col gap-[18px]">
+        <div>
+        <h2 className="text-xl font-extrabold leading-snug">
+          <span className="text-nero-green">Belajar UTBK sekarang </span> dengan
           modul Nerolusi!
         </h2>
-        <p className="text-sm text-gray-700">
+        <p className="mt-1 text-nero-soft">
           Yuk di baca-baca dan dipahamin modulnya sebagai fundamental belajar
           kamu!
         </p>
-        <div className="mt-4 grid grid-cols-2 gap-4 min-[475px]:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 xl:grid-cols-8">
+        </div>
+        <div className="grid grid-cols-1 gap-3 min-[475px]:grid-cols-2 lg:grid-cols-4">
           {moduleSubjects.map((modul, idx) => (
             <SubjectCard
               key={idx}
               href={`/modul/materi/${modul.id}`}
-              imageSrc={modul.image}
+              slug={modul.slug}
               title={`${modul.slug.toUpperCase().replaceAll("-", " ")}`}
+              subtitle={
+                modul.slug === "nerolusi-2026" ? "Modul Nerolusi" : modul.title
+              }
             />
           ))}
         </div>
-      </div>
-      <div className="flex flex-col">
-        <h2 className="text-xl font-bold">
-          <span className="text-green-600">Recall ingatan kamu </span> dengan
+      </section>
+      <section className="flex flex-col gap-[18px]">
+        <div>
+        <h2 className="text-xl font-extrabold leading-snug">
+          <span className="text-nero-green">Recall ingatan kamu </span> dengan
           catatan tutor!
         </h2>
-        <p className="text-sm text-gray-700">
+        <p className="mt-1 text-nero-soft">
           Kalo kamu mau belajar lagi tapi secara instan bisa langsung liat di
           catetan dari tutor!
         </p>
-        <div className="mt-4 grid grid-cols-2 gap-4 min-[475px]:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 xl:grid-cols-8">
+        </div>
+        <div className="grid grid-cols-2 gap-3 min-[475px]:grid-cols-4 lg:grid-cols-7">
           {catatanSubjects.map((modul, idx) => (
             <SubjectCard
               key={idx}
               href={`/modul/catatan/${modul.id}`}
-              imageSrc={modul.image}
+              slug={modul.slug}
+              variant="stack"
               title={modul.slug.toUpperCase()}
             />
           ))}
         </div>
-      </div>
+      </section>
     </div>
   );
 }

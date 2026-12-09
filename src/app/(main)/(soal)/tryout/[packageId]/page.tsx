@@ -198,68 +198,79 @@ export default function TryOutPage() {
   const currentSubtest = sortedSubtests[completedCount];
 
   return (
-    <div className="flex min-h-screen bg-white">
-      {/* Left Panel */}
-      <div className="w-full border-[1px] border-[#acaeba] px-10 py-5 md:w-1/3">
-        <TryoutHeader
-          packageName={packageData.name}
-          startDate={packageData.TOstart}
-          endDate={packageData.TOend}
-          onBack={() => router.push("/tryout")}
-        />
-
+    <div className="nero-in flex flex-col gap-10">
+      <TryoutHeader
+        packageName={packageData.name}
+        startDate={packageData.TOstart}
+        endDate={packageData.TOend}
+        onBack={() => router.push("/tryout")}
+      >
         {!isPackageEndDatePassed && packageData.TOend && (
           <CountdownTimer
             endDate={packageData.TOend}
             onExpire={handleTimerExpire}
           />
         )}
-
         <ProgressCircle
           completed={completedCount}
           total={sortedSubtests.length}
         />
+      </TryoutHeader>
 
+      <section className="grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_340px] lg:grid-cols-[minmax(0,1fr)_400px]">
         {/* Subtest List */}
-        <div className="space-y-2">
-          {sortedSubtests.map((subtest, index) => {
-            const isSubmitted = isSubtestCompleted(subtest);
-            const isCurrentSubtest = index === completedCount && !isSubmitted;
+        <div className="rounded-2xl border border-nero-line bg-white p-5">
+          <div className="mb-3.5">
+            <h2 className="text-[17px] font-extrabold leading-snug">
+              Daftar Subtes
+            </h2>
+            <p className="mt-1 text-nero-soft">
+              {sortedSubtests.length} subtes ·{" "}
+              {sortedSubtests.reduce((a, s) => a + (s.duration ?? 0), 0)} menit
+              total
+            </p>
+          </div>
+          <div className="flex flex-col gap-2">
+            {sortedSubtests.map((subtest, index) => {
+              const isSubmitted = isSubtestCompleted(subtest);
+              const isCurrentSubtest = index === completedCount && !isSubmitted;
 
-            return (
-              <SubtestListItem
-                key={subtest.id}
-                subtest={subtest}
-                isSubmitted={isSubmitted}
-                isCurrentSubtest={isCurrentSubtest}
-                isPackageEndDatePassed={isPackageEndDatePassed}
-                onClick={() => {
-                  if (window.innerWidth >= 768) {
-                    if (isSubmitted) {
-                      handleViewResults(subtest.id);
-                    } else if (isCurrentSubtest) {
-                      handleSubtestClick(subtest.id, subtest.duration);
+              return (
+                <SubtestListItem
+                  key={subtest.id}
+                  subtest={subtest}
+                  index={index}
+                  isSubmitted={isSubmitted}
+                  isCurrentSubtest={isCurrentSubtest}
+                  isPackageEndDatePassed={isPackageEndDatePassed}
+                  onClick={() => {
+                    if (window.innerWidth >= 768) {
+                      if (isSubmitted) {
+                        handleViewResults(subtest.id);
+                      } else if (isCurrentSubtest) {
+                        handleSubtestClick(subtest.id, subtest.duration);
+                      }
+                    } else {
+                      handleSubtestDialogClick(subtest, index);
                     }
-                  } else {
-                    handleSubtestDialogClick(subtest, index);
-                  }
-                }}
-              />
-            );
-          })}
+                  }}
+                />
+              );
+            })}
+          </div>
         </div>
-      </div>
 
-      {/* Right Panel */}
-      <div className="hidden w-2/3 items-center justify-center bg-[#2b8057]/30 p-8 md:flex">
-        <SubtestInfoPanel
-          currentSubtest={currentSubtest}
-          isPackageEndDatePassed={isPackageEndDatePassed}
-          packageEndDate={packageData.TOend}
-          onStartSubtest={handleSubtestClick}
-          onViewScores={() => router.push(`/tryout/${packageId}/scores`)}
-        />
-      </div>
+        {/* Right Panel */}
+        <div className="hidden md:block">
+          <SubtestInfoPanel
+            currentSubtest={currentSubtest}
+            isPackageEndDatePassed={isPackageEndDatePassed}
+            packageEndDate={packageData.TOend}
+            onStartSubtest={handleSubtestClick}
+            onViewScores={() => router.push(`/tryout/${packageId}/scores`)}
+          />
+        </div>
+      </section>
 
       <SubtestDialog
         open={dialogOpen}

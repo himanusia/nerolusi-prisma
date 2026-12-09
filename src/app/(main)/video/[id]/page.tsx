@@ -1,6 +1,7 @@
 "use client";
 import { useSession } from "next-auth/react";
 import { useParams } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import {
   Avatar,
@@ -54,10 +55,10 @@ export default function NontonPage() {
       <div className="flex min-h-screen items-center justify-center">
         <div className="text-center">
           <div className="mb-4 text-6xl">⚠️</div>
-          <h2 className="mb-2 text-2xl font-bold text-gray-800">
+          <h2 className="mb-2 text-2xl font-extrabold">
             Invalid Video URL
           </h2>
-          <p className="text-gray-600">
+          <p className="text-nero-soft">
             This doesn't appear to be a valid YouTube video.
           </p>
         </div>
@@ -66,65 +67,47 @@ export default function NontonPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className="nero-in mx-auto flex max-w-4xl flex-col gap-4">
       {/* Back Button */}
-      <div className="mb-6">
-        <Button onClick={() => window.history.back()} variant="outline">
-          <svg
-            className="mr-2 h-4 w-4"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M10 19l-7-7m0 0l7-7m-7 7h18"
-            />
-          </svg>
-          Back
-        </Button>
-      </div>
-      <div className="overflow-hidden rounded-lg shadow-lg">
+      <button
+        type="button"
+        onClick={() => window.history.back()}
+        className="-ml-2 inline-flex h-9 items-center gap-1.5 self-start rounded-[10px] pl-2 pr-3 text-sm font-semibold text-nero-soft transition-colors hover:bg-nero-tint hover:text-nero-ink"
+      >
+        <ArrowLeft className="size-[18px]" />
+        Kembali
+      </button>
+
+      <div>
         {/* Video Player */}
-        <div className="relative w-full">
-          <div className="aspect-video overflow-hidden rounded-lg">
-            <iframe
-              className="h-full w-full"
-              src={`https://www.youtube.com/embed/${youtubeId}?autoplay=0&rel=0&modestbranding=1`}
-              title={video.title}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowFullScreen
-            ></iframe>
-          </div>
+        <div className="aspect-video overflow-hidden rounded-2xl bg-nero-deep">
+          <iframe
+            className="h-full w-full"
+            src={`https://www.youtube.com/embed/${youtubeId}?autoplay=0&rel=0&modestbranding=1`}
+            title={video.title}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowFullScreen
+          ></iframe>
         </div>
 
         {/* Video Info */}
-        <div className="rounded-lg bg-white p-6">
-          <h1 className="mb-4 font-bold text-gray-900 md:text-xl">
-            {video.title}
-          </h1>
+        <div className="mt-4 rounded-2xl border border-nero-line bg-white p-6">
+          <h1 className="text-xl font-extrabold sm:text-2xl">{video.title}</h1>
+          <p className="mt-1 text-sm text-nero-soft">
+            {new Date(video.createdAt).toLocaleDateString("id-ID", {
+              year: "numeric",
+              month: "long",
+              day: "numeric",
+              hour: "2-digit",
+              minute: "2-digit",
+            })}
+          </p>
 
           {video.description && (
-            <div className="mb-4">
-              <p className="md:text-md whitespace-pre-wrap text-sm leading-relaxed text-gray-600">
-                {video.description}
-              </p>
-            </div>
+            <p className="mt-4 whitespace-pre-wrap border-t border-nero-line pt-4 text-sm leading-relaxed text-nero-soft md:text-[15px]">
+              {video.description}
+            </p>
           )}
-
-          <div className="flex items-center justify-between border-t pt-4 text-xs text-gray-500 md:text-sm">
-            <span>
-              {new Date(video.createdAt).toLocaleDateString("id-ID", {
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-                hour: "2-digit",
-                minute: "2-digit",
-              })}
-            </span>
-          </div>
         </div>
       </div>
 

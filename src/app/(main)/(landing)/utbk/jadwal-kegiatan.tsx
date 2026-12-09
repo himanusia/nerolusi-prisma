@@ -1,7 +1,6 @@
 "use client";
 
 import { Button } from "~/app/_components/ui/button";
-import { Card, CardContent } from "~/app/_components/ui/card";
 import { Badge } from "~/app/_components/ui/badge";
 import { CalendarIcon, ChevronRight } from "lucide-react";
 import { api } from "~/trpc/react";
@@ -23,7 +22,7 @@ export default function JadwalKegiatan() {
         label: "Selesai",
         variant: "outline" as const,
         className:
-          "bg-gray-100 text-gray-600 border-gray-200 hover:bg-gray-100",
+          "bg-[#eef1ef] text-nero-soft border-transparent hover:bg-[#eef1ef]",
       };
     }
 
@@ -33,7 +32,7 @@ export default function JadwalKegiatan() {
         label: "Sedang Berlangsung",
         variant: "default" as const,
         className:
-          "bg-green-100 text-green-800 border-green-200 hover:bg-green-100",
+          "bg-nero-tint2 text-nero-green border-transparent hover:bg-nero-tint2",
       };
     }
 
@@ -43,7 +42,7 @@ export default function JadwalKegiatan() {
         label: "Akan Berlangsung",
         variant: "secondary" as const,
         className:
-          "bg-blue-100 text-blue-800 border-blue-200 hover:bg-blue-100",
+          "bg-[#e6eefc] text-[#1d4fa8] border-transparent hover:bg-[#e6eefc]",
       };
     }
 
@@ -51,7 +50,7 @@ export default function JadwalKegiatan() {
     return {
       label: "Tidak Diketahui",
       variant: "outline" as const,
-      className: "bg-gray-100 text-gray-600 border-gray-200 hover:bg-gray-100",
+      className: "bg-[#eef1ef] text-nero-soft border-transparent hover:bg-[#eef1ef]",
     };
   };
 
@@ -119,100 +118,86 @@ export default function JadwalKegiatan() {
   };
 
   return (
-    <div className="space-y-4 overflow-auto">
-      <div className="flex items-center justify-between">
-        <div>
-          <h3 className="text-xl font-bold">Jadwal Kegiatan</h3>
-          <p className="text-gray-600">
-            Jangan lupa, berikut adalah kegiatan kamu!
-          </p>
-        </div>
-        {/* <Button variant="outline" size="sm">
-          Lihat semua <ChevronRight className="ml-1 h-4 w-4" />
-        </Button> */}
+    <div className="rounded-2xl border border-nero-line bg-white p-6">
+      <div className="mb-[18px]">
+        <h2 className="text-xl font-extrabold leading-snug">Jadwal Kegiatan</h2>
+        <p className="mt-1 text-nero-soft">
+          Jangan lupa, berikut adalah kegiatan kamu!
+        </p>
       </div>
 
       {isLoading ? (
-        <div className="py-8 text-center text-muted-foreground">
+        <div className="flex min-h-[160px] items-center justify-center text-nero-soft">
           Memuat kegiatan...
         </div>
       ) : !events || events.length === 0 ? (
-        <div className="py-8 text-center text-muted-foreground">
-          Tidak ada kegiatan yang dijadwalkan
+        <div className="flex min-h-[160px] flex-col items-center justify-center gap-1.5 text-center text-nero-soft">
+          <CalendarIcon className="mb-1.5 size-10 text-[#a9bfb2]" />
+          <b className="font-semibold text-nero-ink">
+            Tidak ada kegiatan yang dijadwalkan
+          </b>
         </div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="flex flex-col gap-3">
           {events.map((event) => {
             const status = getStatusBadge(event);
             const actionButton = getActionButton(event);
             const dateTime = formatDateTime(event);
 
             return (
-              <Card
+              <div
                 key={event.id}
-                className="relative overflow-hidden border-0 bg-[#e9e6ef]"
+                className="rounded-[14px] border border-nero-line bg-nero-bg p-4"
               >
-                <CardContent className="p-4">
-                  <div className="flex gap-4">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-green-600">
-                      <span className="text-lg">
-                        <CalendarIcon className="text-white" />
-                      </span>
+                <div className="flex gap-3.5">
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-nero-green">
+                    <CalendarIcon className="size-5 text-white" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h4 className="font-bold text-nero-deep">{event.title}</h4>
+                        {event.description && (
+                          <p className="text-sm text-nero-soft">
+                            {event.description}
+                          </p>
+                        )}
+                      </div>
+                      <Badge
+                        variant={status.variant}
+                        className={`shrink-0 ${status.className}`}
+                      >
+                        {status.label}
+                      </Badge>
                     </div>
-                    <div className="flex-1">
-                      <div className="flex items-start justify-between">
-                        <div className="flex items-start gap-3">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2">
-                              <h4 className="font-semibold text-green-700">
-                                {event.title}
-                              </h4>
-                            </div>
-                            {event.description && (
-                              <p className="text-sm font-medium text-gray-900">
-                                {event.description}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                        <Badge
-                          variant={status.variant}
-                          className={`shrink-0 ${status.className}`}
-                        >
-                          {status.label}
-                        </Badge>
+
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-2 text-sm text-nero-soft">
+                        <CalendarIcon className="size-4 shrink-0" />
+                        <span className="hidden whitespace-pre-line md:inline">
+                          {dateTime.full}
+                        </span>
+                        <span className="whitespace-pre-line md:hidden">
+                          {dateTime.short}
+                        </span>
                       </div>
 
-                      <div className="flex justify-between">
-                        <div className="mt-4 flex items-center gap-2 text-sm text-gray-600">
-                          <CalendarIcon className="h-4 w-4" />
-                          <span className="hidden whitespace-pre-line md:inline">
-                            {dateTime.full}
-                          </span>
-                          <span className="whitespace-pre-line md:hidden">
-                            {dateTime.short}
-                          </span>
-                        </div>
-
-                        <div className="mt-4 flex justify-end">
-                          <Button
-                            size="sm"
-                            disabled={actionButton.disabled}
-                            onClick={() => {
-                              if (event.url) {
-                                window.open(event.url, "_blank");
-                              }
-                            }}
-                          >
-                            {actionButton.label}{" "}
-                            <ChevronRight className="ml-1 h-4 w-4" />
-                          </Button>
-                        </div>
-                      </div>
+                      <Button
+                        size="sm"
+                        disabled={actionButton.disabled}
+                        onClick={() => {
+                          if (event.url) {
+                            window.open(event.url, "_blank");
+                          }
+                        }}
+                      >
+                        {actionButton.label}{" "}
+                        <ChevronRight className="ml-1 h-4 w-4" />
+                      </Button>
                     </div>
                   </div>
-                </CardContent>
-              </Card>
+                </div>
+              </div>
             );
           })}
         </div>

@@ -6,9 +6,9 @@ export default async function layout({
   children: React.ReactNode;
 }>) {
   return (
-    <div className="size-full">
+    <div className="nero-in flex size-full flex-col gap-10">
       <VideoHeader />
-      <div className="py-6">{children}</div>
+      <div>{children}</div>
     </div>
   );
 }

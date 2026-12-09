@@ -1,6 +1,5 @@
 "use client";
 
-import { Card, CardContent } from "~/app/_components/ui/card";
 import { Button } from "~/app/_components/ui/button";
 import { CalendarIcon, ChevronRight } from "lucide-react";
 import { ImArrowRight } from "react-icons/im";
@@ -64,118 +63,82 @@ export default function TryOutCard({
       setIsLoading(false);
     }
   };
-  const getStatusInfo = (status: TryOutData["status"]) => {
-    switch (status) {
-      case "available":
-        return {
-          showArrow: true,
-          showCoin: false,
-          cardClassName: "",
-        };
-      case "upcoming":
-        return {
-          showArrow: false,
-          showCoin: false,
-          cardClassName:
-            "bg-gradient-to-r from-gray-200 to-gray-300 opacity-75",
-        };
-      case "completed":
-        return {
-          showArrow: false,
-          showCoin: false,
-          cardClassName: "bg-gradient-to-r from-[#9ad09f] to-[#cbffd0]",
-        };
-      case "unpurchased":
-        return {
-          showArrow: false,
-          showCoin: true,
-          cardClassName: "",
-        };
-      default:
-        return {
-          showArrow: false,
-          showCoin: false,
-          cardClassName: "",
-        };
-    }
-  };
+  const statusInfo = {
+    available: { tag: tryOut.isEnded ? "Sudah berakhir" : "Sedang berlangsung", tagClass: "bg-nero-tint2 text-nero-green", action: "Buka" },
+    upcoming: { tag: "Segera dibuka", tagClass: "bg-[#e6eefc] text-[#1d4fa8]", action: "" },
+    unpurchased: { tag: "Belum dibeli", tagClass: "bg-[#f6efe2] text-[#7a5a1c]", action: "" },
+    completed: { tag: "Hasil tersedia", tagClass: "bg-[#eef1ef] text-nero-deep", action: "Lihat hasil" },
+  }[tryOut.status];
 
-  const statusInfo = getStatusInfo(tryOut.status);
+  const showCoin =
+    tryOut.status === "unpurchased" &&
+    tryOut.tokenPrice !== undefined &&
+    tryOut.tokenPrice !== null;
 
   return (
     <>
-      <Card
-        className={`min-w-72 max-w-96 shrink-0 cursor-pointer overflow-hidden border-[#acaeba] transition-shadow hover:shadow-lg ${statusInfo.cardClassName}`}
+      <div
+        role="button"
+        tabIndex={0}
         onClick={handleCardClick}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            handleCardClick();
+          }
+        }}
+        className={`group flex cursor-pointer overflow-hidden rounded-2xl border border-nero-line bg-white text-left transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-nero-green hover:shadow-nero ${
+          tryOut.status === "upcoming" ? "opacity-80" : ""
+        }`}
       >
-        <CardContent className="p-0">
-          <div className="flex max-h-full flex-row items-start">
-            <div
-              className={`flex flex-col items-center justify-between text-white`}
+        <span className="flex w-[72px] shrink-0 flex-col items-center justify-center gap-0.5 bg-nero-green text-white">
+          <small className="text-[11px] font-bold tracking-[0.02em] opacity-85">
+            {tryOut.mode?.toUpperCase()}
+          </small>
+          <b className="tabular text-3xl leading-none">{tryOut.number}</b>
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5 px-[18px] py-4">
+          <h4 className="text-[17px] font-bold">{tryOut.title}</h4>
+          <p className="text-sm text-nero-soft">{tryOut.subtitle}</p>
+          {!tryOut.isEnded && (
+            <p className="mt-0.5 flex items-center gap-1.5 text-[13px] text-nero-faint">
+              <CalendarIcon className="size-3.5 shrink-0" />
+              <span>{tryOut.dateRange}</span>
+            </p>
+          )}
+          <span className="mt-3 flex flex-wrap items-center justify-between gap-2">
+            {showCoin ? (
+              <span className="flex items-center gap-2 text-sm font-semibold">
+                <i className="size-3.5 rounded-full bg-nero-amber shadow-[inset_0_-2px_0_#d38b10]" />
+                {tryOut.tokenPrice} token
+              </span>
+            ) : statusInfo.action ? (
+              <span className="flex items-center gap-2 text-sm font-semibold text-nero-green">
+                {statusInfo.action}
+                <ImArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-[3px]" />
+              </span>
+            ) : (
+              <span />
+            )}
+            <small
+              className={`tabular rounded-full px-2.5 py-[3px] text-xs font-bold ${statusInfo.tagClass}`}
             >
-              <div className="flex h-1/2 flex-col items-center justify-center border-r border-[#acaeba] bg-[#2b8057] p-3">
-                <div className="text-xs font-bold">Try Out</div>
-                <div className="mt-1 text-xs font-bold">{tryOut.mode?.toUpperCase()}</div>
-              </div>
-              <div
-                className={`flex-1/2 flex w-full items-center justify-center border-r border-[#acaeba] bg-transparent py-2 text-center text-3xl font-bold text-black`}
-              >
-                {tryOut.number}
-              </div>
-            </div>
-
-            <div className="flex flex-col items-center justify-between p-2">
-              <div className="flex-1">
-                <h4 className="mb-1 text-lg font-bold text-gray-900">
-                  {tryOut.title}
-                </h4>
-                <p className="mb-2 text-sm text-gray-600">{tryOut.subtitle}</p>
-
-                <div className="flex items-center gap-2 text-sm text-gray-500">
-                  {!tryOut.isEnded && (
-                    <div>
-                      <CalendarIcon className="h-4 w-4" />
-                      <span>{tryOut.dateRange}</span>
-                    </div>
-                  )}
-                  <div className="flex items-end gap-3">
-                    {statusInfo.showCoin &&
-                      tryOut.tokenPrice !== undefined &&
-                      tryOut.tokenPrice !== null && (
-                        <div className="flex items-center gap-1 rounded-full px-3 py-1 text-black">
-                          <Image
-                            src="/coin.webp"
-                            alt="Coin"
-                            width={16}
-                            height={16}
-                            className="mr-1 inline-block"
-                          />
-                          <span className="text-lg font-bold">
-                            {tryOut.tokenPrice}
-                          </span>
-                        </div>
-                      )}
-
-                    {statusInfo.showArrow && (
-                      <ImArrowRight className="h-6 w-6 text-[#2b8057]" />
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+              {statusInfo.tag}
+            </small>
+          </span>
+        </span>
+      </div>
 
       {/* Purchase Dialog */}
       {showPurchaseDialog && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
-          <div className="mx-4 w-full max-w-md rounded-xl bg-white p-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0d1b14]/40">
+          <div className="nero-pop mx-4 w-full max-w-[440px] rounded-[18px] bg-white p-7 shadow-[0_30px_60px_-20px_rgba(13,27,20,.4)]">
             <div className="mb-4 flex items-center justify-between">
-              <h3 className="text-lg font-bold">Pembelian TO</h3>
+              <h3 className="text-xl font-extrabold">Pembelian TO</h3>
               <button
                 onClick={() => setShowPurchaseDialog(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#ff3d00] font-bold text-white hover:bg-red-600"
+                aria-label="Tutup"
+                className="flex h-[38px] w-[38px] items-center justify-center rounded-[10px] text-nero-soft transition-colors hover:bg-nero-tint hover:text-nero-green"
                 disabled={isLoading}
               >
                 ✕
@@ -183,10 +146,10 @@ export default function TryOutCard({
             </div>
 
             <div className="mb-6">
-              <h4 className="mb-2 text-xl font-bold text-[#2b8057]">
+              <h4 className="mb-2 text-lg font-bold text-nero-ink">
                 Apakah anda yakin untuk membeli TO ini?
               </h4>
-              <p className="text-gray-600">
+              <p className="rounded-xl bg-[#fdf3df] p-3.5 text-sm text-[#6f4304]">
                 Apabila pembelian TO sudah dilakukan, anda tidak akan bisa
                 mengembalikan koin anda kembali! apakah yakin untuk melanjutkan
                 pembelian?
@@ -195,9 +158,8 @@ export default function TryOutCard({
 
             <div className="flex gap-3">
               <Button
-                variant="outline"
                 onClick={handlePurchase}
-                className="flex-1 font-bold text-[#2b8057]"
+                className="h-[46px] flex-1"
                 disabled={isLoading}
               >
                 <Image
@@ -214,7 +176,7 @@ export default function TryOutCard({
               <Button
                 onClick={() => setShowPurchaseDialog(false)}
                 variant="outline"
-                className="flex-1"
+                className="h-[46px] flex-1"
                 disabled={isLoading}
               >
                 Tidak

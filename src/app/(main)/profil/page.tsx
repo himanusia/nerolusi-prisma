@@ -9,7 +9,8 @@ import { Button } from "~/app/_components/ui/button";
 import { Input } from "~/app/_components/ui/input";
 import { toast } from "sonner";
 import { FiEdit2, FiSearch } from "react-icons/fi";
-import { HiUser } from "react-icons/hi";
+import { HiUser, HiLogout } from "react-icons/hi";
+import { ArrowLeft } from "lucide-react";
 import {
   Command,
   CommandEmpty,
@@ -200,398 +201,324 @@ export default function ProfilPage() {
   if (!session) {
     return null;
   }
+
+  const birthDateInitial = profileData?.birthDate
+    ? new Date(profileData.birthDate).toISOString().split("T")[0]!
+    : "";
+
+  // Konfigurasi field profil: state & handler tetap sama seperti sebelumnya.
+  const fields = [
+    {
+      key: "name" as const,
+      label: "Nama lengkap",
+      value: name,
+      setValue: setName,
+      editing: isEditingName,
+      setEditing: setIsEditingName,
+      shown: profileData?.name || "",
+      reset: () => setName(profileData?.name || ""),
+      type: "text",
+      placeholder: "",
+      required: true,
+    },
+    {
+      key: "school" as const,
+      label: "Asal Sekolah",
+      value: school,
+      setValue: setSchool,
+      editing: isEditingSchool,
+      setEditing: setIsEditingSchool,
+      shown: profileData?.school || "",
+      reset: () => setSchool(profileData?.school || ""),
+      type: "text",
+      placeholder: "Nama sekolah",
+      required: false,
+    },
+    {
+      key: "birthDate" as const,
+      label: "Tanggal Lahir",
+      value: birthDate,
+      setValue: setBirthDate,
+      editing: isEditingBirthDate,
+      setEditing: setIsEditingBirthDate,
+      shown: birthDate
+        ? new Date(birthDate).toLocaleDateString("id-ID", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+          })
+        : "",
+      reset: () => setBirthDate(birthDateInitial),
+      type: "date",
+      placeholder: "",
+      required: false,
+    },
+    {
+      key: "birthPlace" as const,
+      label: "Tempat Lahir",
+      value: birthPlace,
+      setValue: setBirthPlace,
+      editing: isEditingBirthPlace,
+      setEditing: setIsEditingBirthPlace,
+      shown: profileData?.birthPlace || "",
+      reset: () => setBirthPlace(profileData?.birthPlace || ""),
+      type: "text",
+      placeholder: "Contoh: Jakarta",
+      required: false,
+    },
+  ];
+
+  const comboBtn =
+    "flex h-11 w-full items-center justify-between gap-2 rounded-[10px] border-[1.5px] border-nero-line bg-white pl-3.5 pr-3 text-left font-medium transition-colors hover:border-nero-green disabled:cursor-not-allowed disabled:bg-[#f0f3f1] disabled:hover:border-nero-line";
+
   return (
-    <div className="min-h-screen relative left-1/2 -ml-[50vw] md:-ml-[50.6vw] -mt-[1vw] w-screen bg-gradient-to-b from-[#4fe99f] via-white to-white py-10">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="mb-6 flex items-center gap-10 justify-between w-full">
-          <Button
-            variant="ghost"
-            onClick={() => router.push("/")}
-            className="text-gray-700 hover:text-gray-900 border border-gray-300 bg-white"
-          >
-            ← Kembali
-          </Button>
-          <div className="w-full bg-white rounded-md py-1.5 px-4 border border-gray-300 flex flex-row items-center gap-2">
-            <HiUser className="h-4 w-4" />
-            <h1 className="text-lg text-gray-800">Profil</h1>
+    <div className="nero-in flex flex-col gap-10">
+      <button
+        type="button"
+        onClick={() => router.push("/")}
+        className="-mb-6 -ml-2 inline-flex h-9 items-center gap-1.5 self-start rounded-[10px] pl-2 pr-3 text-sm font-semibold text-nero-soft transition-colors hover:bg-nero-tint hover:text-nero-ink"
+      >
+        <ArrowLeft className="size-[18px]" />
+        Kembali
+      </button>
+
+      {/* Header */}
+      <section className="flex items-center gap-4">
+        <span className="grid size-[52px] shrink-0 place-items-center rounded-[14px] bg-nero-deep text-white">
+          <HiUser className="size-[26px]" />
+        </span>
+        <div>
+          <h1 className="text-2xl font-extrabold leading-tight sm:text-[28px]">
+            Profil
+          </h1>
+          <p className="text-nero-soft">Kelola data diri dan jurusan impianmu.</p>
+        </div>
+      </section>
+
+      <div className="grid items-start gap-5 lg:grid-cols-[380px_minmax(0,1fr)]">
+        {/* Left Card - Profile Info */}
+        <div className="rounded-2xl border border-nero-line bg-white px-6 pb-6 pt-8 text-center">
+          <Avatar className="mx-auto mb-4 size-28 border-4 border-nero-tint2">
+            <AvatarImage src={profileData?.image || ""} />
+            <AvatarFallback className="bg-nero-tint2 text-4xl">
+              {profileData?.name?.charAt(0) || "U"}
+            </AvatarFallback>
+          </Avatar>
+          <h2 className="text-[22px] font-extrabold">{profileData?.name}</h2>
+          {/* Email (read-only) */}
+          <p className="mt-0.5 break-words text-sm text-nero-soft">
+            {profileData?.email}
+          </p>
+
+          <div className="mt-6 border-t border-nero-line text-left">
+            {fields.map((f) => (
+              <div key={f.key} className="border-b border-nero-line py-3.5">
+                {f.editing ? (
+                  <form
+                    className="flex flex-col gap-2"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      handleUpdateProfile(f.key);
+                    }}
+                  >
+                    <label
+                      htmlFor={`f-${f.key}`}
+                      className="block text-[13px] font-semibold text-nero-soft"
+                    >
+                      {f.label}
+                    </label>
+                    <Input
+                      id={`f-${f.key}`}
+                      type={f.type}
+                      value={f.value}
+                      onChange={(e) => f.setValue(e.target.value)}
+                      placeholder={f.placeholder}
+                      required={f.required}
+                      autoFocus
+                      className="h-11 rounded-[10px] border-[1.5px] border-nero-line focus-visible:border-nero-green focus-visible:ring-[3px] focus-visible:ring-nero-lit/20 focus-visible:ring-offset-0"
+                    />
+                    <div className="flex gap-2">
+                      <Button
+                        type="submit"
+                        disabled={updateProfile.isPending}
+                        className="flex-1"
+                      >
+                        Simpan
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => {
+                          f.setEditing(false);
+                          f.reset();
+                        }}
+                      >
+                        Batal
+                      </Button>
+                    </div>
+                  </form>
+                ) : (
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <span className="block text-[13px] font-semibold text-nero-soft">
+                        {f.label}
+                      </span>
+                      <span
+                        className={`mt-0.5 block break-words ${
+                          f.shown ? "font-semibold" : "font-medium text-nero-faint"
+                        }`}
+                      >
+                        {f.shown || "Belum diisi"}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => f.setEditing(true)}
+                      aria-label={`Ubah ${f.label}`}
+                      className="grid size-[38px] shrink-0 place-items-center rounded-[10px] text-nero-soft transition-colors hover:bg-nero-tint hover:text-nero-green"
+                    >
+                      <FiEdit2 className="size-[18px]" />
+                    </button>
+                  </div>
+                )}
+              </div>
+            ))}
           </div>
-          <div className="w-20" /> {/* Spacer for alignment */}
+
+          {/* Logout Button */}
+          <Button
+            onClick={handleLogout}
+            variant="outline"
+            className="mt-6 h-11 w-full border-[#f0d2cd] text-[#b8382a] hover:border-[#e3a89f] hover:bg-[#fdf0ee]"
+          >
+            <HiLogout className="mr-2 size-[18px]" />
+            Logout
+          </Button>
         </div>
 
-        <div className="grid gap-6 md:grid-cols-2">
-          {/* Left Card - Profile Info */}
-          <div className="space-y-4 bg-white rounded-lg p-10 border border-gray-300">
-            {/* Avatar Section */}
-            <div className="flex justify-center mb-6">
-              <Avatar className="h-32 w-32 border-4 border-white">
-                <AvatarImage src={profileData?.image || ""} />
-                <AvatarFallback className="text-4xl bg-gray-200">
-                  {profileData?.name?.charAt(0) || "U"}
-                </AvatarFallback>
-              </Avatar>
-            </div>
+        {/* Right Card - Dream Majors */}
+        <div className="rounded-2xl border border-nero-line bg-white p-6">
+          <h2 className="text-[22px] font-extrabold">Jurusan Impian</h2>
+          <p className="mt-1 text-nero-soft">
+            Pilih hingga 4 pasangan universitas dan jurusan, urut dari yang
+            paling kamu inginkan.
+          </p>
 
-            {/* Email (read-only) */}
-            <p className="text-center text-md text-gray-600 mb-6 font-bold">{profileData?.email}</p>
+          <div className="mt-5 flex flex-col gap-3">
+            {majorChoices.map((choice, index) => (
+              <div
+                key={choice.choiceNumber}
+                className="grid grid-cols-[44px_minmax(0,1fr)] items-center gap-2.5 rounded-[14px] border border-nero-line bg-nero-bg p-2.5 md:grid-cols-[44px_minmax(0,1fr)_minmax(0,1fr)]"
+              >
+                <span
+                  aria-hidden="true"
+                  className="grid h-full min-h-11 place-items-center rounded-[10px] bg-nero-green text-lg font-extrabold text-white max-md:row-span-2"
+                >
+                  {choice.choiceNumber}
+                </span>
 
-            {/* Name Card */}
-            <div className="rounded-2xl border-2 border-gray-300 bg-white overflow-hidden">
-              <div className="flex items-center">
-                <div className="flex-1">
-                  {isEditingName ? (
-                    <div className="p-4">
-                      <Input
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        className="text-center text-2xl font-semibold border-2"
-                      />
-                      <div className="flex gap-2 mt-2">
-                        <Button
-                          onClick={() => handleUpdateProfile("name")}
-                          disabled={updateProfile.isPending}
-                          className="flex-1s"
-                          size="sm"
-                        >
-                          Simpan
-                        </Button>
-                        <Button
-                          onClick={() => {
-                            setIsEditingName(false);
-                            setName(profileData?.name || "");
-                          }}
-                          variant="outline"
-                          size="sm"
-                        >
-                          Batal
-                        </Button>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="px-6 py-4 text-center text-2xl font-semibold text-gray-900">
-                      {profileData?.name || "-"}
-                    </div>
-                  )}
-                </div>
-                {!isEditingName && (
-                  <button
-                    onClick={() => setIsEditingName(true)}
-                    className="px-6 py-6 hover:bg-gray-50 transition-colors"
-                  >
-                    <FiEdit2 className="h-6 w-6 text-gray-700" />
-                  </button>
-                )}
-              </div>
-            </div>
+                {/* University Selector */}
+                <Popover
+                  open={openUniversity[index]}
+                  onOpenChange={(open) => {
+                    const newOpen = [...openUniversity];
+                    newOpen[index] = open;
+                    setOpenUniversity(newOpen);
+                  }}
+                >
+                  <PopoverTrigger asChild>
+                    <button
+                      type="button"
+                      aria-label={`Pilih universitas, pilihan ${choice.choiceNumber}`}
+                      className={comboBtn}
+                    >
+                      <span
+                        className={`truncate ${choice.universityName ? "" : "text-nero-faint"}`}
+                      >
+                        {choice.universityName || "Pilih universitas"}
+                      </span>
+                      <FiSearch className="size-4 flex-shrink-0 text-nero-soft" />
+                    </button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-[min(400px,calc(100vw-48px))] rounded-xl border-nero-line p-0" align="start">
+                    <Command>
+                      <CommandInput placeholder="Cari universitas..." />
+                      <CommandList>
+                        <CommandEmpty>Tidak ada universitas ditemukan</CommandEmpty>
+                        <CommandGroup>
+                          {universities?.map((uni) => (
+                            <CommandItem
+                              key={uni.id}
+                              onSelect={() =>
+                                handleUniversitySelect(index, uni.id, uni.name)
+                              }
+                            >
+                              {uni.name}
+                            </CommandItem>
+                          ))}
+                        </CommandGroup>
+                      </CommandList>
+                    </Command>
+                  </PopoverContent>
+                </Popover>
 
-            {/* School Card */}
-            <div className="rounded-2xl border-2 border-gray-300 bg-white overflow-hidden flex flex-row">
-              <div className="flex flex-col items-center justify-center w-full flex-1 border border-gray-300 rounded-xl">
-                <div className="bg-gray-500 px-6 py-3 w-full rounded-lg">
-                  <h3 className="text-center text-lg font-bold text-white">Asal Sekolah</h3>
-                </div>
-                <div className="flex-1 w-full">
-                  {isEditingSchool ? (
-                    <div className="p-4">
-                      <Input
-                        value={school}
-                        onChange={(e) => setSchool(e.target.value)}
-                        className="text-center text-xl border-2"
-                      />
-                      <div className="flex gap-2 mt-2">
-                        <Button
-                          onClick={() => handleUpdateProfile("school")}
-                          disabled={updateProfile.isPending}
-                          className="flex-1"
-                          size="sm"
-                        >
-                          Simpan
-                        </Button>
-                        <Button
-                          onClick={() => {
-                            setIsEditingSchool(false);
-                            setSchool(profileData?.school || "");
-                          }}
-                          variant="outline"
-                          size="sm"
-                        >
-                          Batal
-                        </Button>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="px-6 py-4 text-center text-xl text-gray-900">
-                      {profileData?.school || "-"}
-                    </div>
-                  )}
-                </div>
+                {/* Major Selector */}
+                <Popover
+                  open={openMajor[index]}
+                  onOpenChange={(open) => {
+                    const newOpen = [...openMajor];
+                    newOpen[index] = open;
+                    setOpenMajor(newOpen);
+                  }}
+                >
+                  <PopoverTrigger asChild>
+                    <button
+                      type="button"
+                      aria-label={`Pilih jurusan, pilihan ${choice.choiceNumber}`}
+                      className={comboBtn}
+                      disabled={!choice.universityId}
+                    >
+                      <span
+                        className={`truncate ${choice.majorName ? "" : "text-nero-faint"}`}
+                      >
+                        {choice.majorName || "Pilih jurusan"}
+                      </span>
+                      <FiSearch className="size-4 flex-shrink-0 text-nero-soft" />
+                    </button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-[min(400px,calc(100vw-48px))] rounded-xl border-nero-line p-0" align="start">
+                    <Command>
+                      <CommandInput placeholder="Cari jurusan..." />
+                      <CommandList>
+                        <CommandEmpty>Tidak ada jurusan ditemukan</CommandEmpty>
+                        <CommandGroup>
+                          {majorsData[index]?.data?.map((major) => (
+                            <CommandItem
+                              key={major.id}
+                              onSelect={() =>
+                                handleMajorSelect(index, major.id, major.name)
+                              }
+                            >
+                              {major.name}
+                            </CommandItem>
+                          ))}
+                        </CommandGroup>
+                      </CommandList>
+                    </Command>
+                  </PopoverContent>
+                </Popover>
               </div>
-              
-              <div className="flex items-center">
-                
-                {!isEditingSchool && (
-                  <button
-                    onClick={() => setIsEditingSchool(true)}
-                    className="px-6 py-6 hover:bg-gray-50 transition-colors"
-                  >
-                    <FiEdit2 className="h-6 w-6 text-gray-700" />
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* Birth Date Card */}
-            <div className="rounded-2xl border-2 border-gray-300 bg-white overflow-hidden flex flex-row">
-              <div className="flex flex-col items-center justify-center w-full flex-1 border border-gray-300 rounded-xl">
-                <div className="bg-gray-500 px-6 py-3 w-full rounded-lg">
-                  <h3 className="text-center text-lg font-bold text-white">Tanggal Lahir</h3>
-                </div>
-                <div className="flex-1 w-full">
-                  {isEditingBirthDate ? (
-                    <div className="p-4">
-                      <Input
-                        type="date"
-                        value={birthDate}
-                        onChange={(e) => setBirthDate(e.target.value)}
-                        className="text-center text-xl border-2"
-                      />
-                      <div className="flex gap-2 mt-2">
-                        <Button
-                          onClick={() => handleUpdateProfile("birthDate")}
-                          disabled={updateProfile.isPending}
-                          className="flex-1"
-                          size="sm"
-                        >
-                          Simpan
-                        </Button>
-                        <Button
-                          onClick={() => {
-                            setIsEditingBirthDate(false);
-                            setBirthDate(
-                              profileData?.birthDate
-                                ? new Date(profileData.birthDate).toISOString().split("T")[0]!
-                                : ""
-                            );
-                          }}
-                          variant="outline"
-                          size="sm"
-                        >
-                          Batal
-                        </Button>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="px-6 py-4 text-center text-xl text-gray-900">
-                      {birthDate
-                        ? new Date(birthDate).toLocaleDateString("id-ID", {
-                            day: "numeric",
-                            month: "long",
-                            year: "numeric",
-                          })
-                        : "-"}
-                    </div>
-                  )}
-                </div>
-              </div>
-              
-              <div className="flex items-center">
-                
-                {!isEditingBirthDate && (
-                  <button
-                    onClick={() => setIsEditingBirthDate(true)}
-                    className="px-6 py-6 hover:bg-gray-50 transition-colors"
-                  >
-                    <FiEdit2 className="h-6 w-6 text-gray-700" />
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* Birth Place Card */}
-            <div className="rounded-2xl border-2 border-gray-300 bg-white overflow-hidden flex flex-row">
-              <div className="flex flex-col items-center justify-center w-full flex-1 border border-gray-300 rounded-xl">
-                <div className="bg-gray-500 px-6 py-3 w-full rounded-lg">
-                  <h3 className="text-center text-lg font-bold text-white">Tempat Lahir</h3>
-                </div>
-                <div className="flex-1 w-full">
-                  {isEditingBirthPlace ? (
-                    <div className="p-4">
-                      <Input
-                        value={birthPlace}
-                        onChange={(e) => setBirthPlace(e.target.value)}
-                        placeholder="Contoh: Jakarta"
-                        className="text-center text-xl border-2"
-                      />
-                      <div className="flex gap-2 mt-2">
-                        <Button
-                          onClick={() => handleUpdateProfile("birthPlace")}
-                          disabled={updateProfile.isPending}
-                          className="flex-1"
-                          size="sm"
-                        >
-                          Simpan
-                        </Button>
-                        <Button
-                          onClick={() => {
-                            setIsEditingBirthPlace(false);
-                            setBirthPlace(profileData?.birthPlace || "");
-                          }}
-                          variant="outline"
-                          size="sm"
-                        >
-                          Batal
-                        </Button>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="px-6 py-4 text-center text-xl text-gray-900">
-                      {profileData?.birthPlace || "-"}
-                    </div>
-                  )}
-                </div>
-              </div>
-              
-              <div className="flex items-center">
-                
-                {!isEditingBirthPlace && (
-                  <button
-                    onClick={() => setIsEditingBirthPlace(true)}
-                    className="px-6 py-6 hover:bg-gray-50 transition-colors"
-                  >
-                    <FiEdit2 className="h-6 w-6 text-gray-700" />
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* Logout Button */}
-            <Button
-              onClick={handleLogout}
-              variant="destructive"
-              className="w-full py-6 text-lg font-bold"
-            >
-              Logout
-            </Button>
+            ))}
           </div>
 
-          {/* Right Card - Dream Majors */}
-          <div className="rounded-lg bg-white p-8 border border-gray-300">
-            <h2 className="mb-8 text-center text-4xl font-bold text-gray-900">
-              Jurusan Impian
-            </h2>
-
-            <div className="rounded-3xl bg-gradient-to-b from-[#223a67] to-[#2d69db] p-6">
-              <div className="space-y-4">
-                {majorChoices.map((choice, index) => (
-                  <div key={choice.choiceNumber} className="flex items-center rounded-xl bg-gradient-to-b from-[#2b8057] to-[#32b274]">
-                    {/* Vertical Text */}
-                    <div className="flex w-16 flex-shrink-0 items-center justify-center text-white">
-                      <div className="flex flex-col items-center justify-center gap-1">
-                        <span className="text-3xl font-bold" style={{ writingMode: 'sideways-lr', textOrientation: 'mixed' }}>{choice.choiceNumber}</span>
-
-                        <span className="text-2xl font-bold tracking-wide" style={{ writingMode: 'sideways-lr', textOrientation: 'mixed' }}>
-                          Pil
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Input Fields Container - Stacked Vertically */}
-                    <div className="flex flex-1 flex-col gap-2">
-                      {/* University Selector */}
-                      <Popover
-                        open={openUniversity[index]}
-                        onOpenChange={(open) => {
-                          const newOpen = [...openUniversity];
-                          newOpen[index] = open;
-                          setOpenUniversity(newOpen);
-                        }}
-                      >
-                        <PopoverTrigger asChild>
-                          <button className="flex w-full items-center justify-between rounded-xl border border-gray-300 bg-white px-4 py-3 text-left hover:bg-gray-50 transition-colors">
-                            <span className={choice.universityName ? "text-gray-900 font-medium text-base" : "text-gray-400 text-base"}>
-                              {choice.universityName || "Pilih Universitas"}
-                            </span>
-                            <FiSearch className="h-5 w-5 text-gray-500 flex-shrink-0" />
-                          </button>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-[400px] p-0" align="start">
-                          <Command>
-                            <CommandInput placeholder="Cari universitas..." />
-                            <CommandList>
-                              <CommandEmpty>Tidak ada universitas ditemukan</CommandEmpty>
-                              <CommandGroup>
-                                {universities?.map((uni) => (
-                                  <CommandItem
-                                    key={uni.id}
-                                    onSelect={() =>
-                                      handleUniversitySelect(index, uni.id, uni.name)
-                                    }
-                                  >
-                                    {uni.name}
-                                  </CommandItem>
-                                ))}
-                              </CommandGroup>
-                            </CommandList>
-                          </Command>
-                        </PopoverContent>
-                      </Popover>
-
-                      {/* Major Selector */}
-                      <Popover
-                        open={openMajor[index]}
-                        onOpenChange={(open) => {
-                          const newOpen = [...openMajor];
-                          newOpen[index] = open;
-                          setOpenMajor(newOpen);
-                        }}
-                      >
-                        <PopoverTrigger asChild>
-                          <button
-                            className="flex w-full items-center justify-between rounded-xl border border-gray-300 bg-white px-4 py-3 text-left hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                            disabled={!choice.universityId}
-                          >
-                            <span className={choice.majorName ? "text-gray-900 font-medium text-base" : "text-gray-400 text-base"}>
-                              {choice.majorName || "Pilih Jurusan"}
-                            </span>
-                            <FiSearch className="h-5 w-5 text-gray-500 flex-shrink-0" />
-                          </button>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-[400px] p-0" align="start">
-                          <Command>
-                            <CommandInput placeholder="Cari jurusan..." />
-                            <CommandList>
-                              <CommandEmpty>Tidak ada jurusan ditemukan</CommandEmpty>
-                              <CommandGroup>
-                                {majorsData[index]?.data?.map((major) => (
-                                  <CommandItem
-                                    key={major.id}
-                                    onSelect={() =>
-                                      handleMajorSelect(index, major.id, major.name)
-                                    }
-                                  >
-                                    {major.name}
-                                  </CommandItem>
-                                ))}
-                              </CommandGroup>
-                            </CommandList>
-                          </Command>
-                        </PopoverContent>
-                      </Popover>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Save Button */}
-            <Button
-              onClick={handleSaveMajorChoices}
-              disabled={updateMajorChoices.isPending}
-              className="mt-6 w-full bg-green-500 hover:bg-green-600 text-white font-bold text-xl py-6 rounded-xl"
-            >
-              Simpan
-            </Button>
-          </div>
+          {/* Save Button */}
+          <Button
+            onClick={handleSaveMajorChoices}
+            disabled={updateMajorChoices.isPending}
+            className="mt-5 h-12 w-full text-[15px]"
+          >
+            Simpan
+          </Button>
         </div>
       </div>
     </div>

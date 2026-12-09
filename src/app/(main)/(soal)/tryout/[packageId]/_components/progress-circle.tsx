@@ -6,36 +6,41 @@ interface ProgressCircleProps {
 }
 
 export function ProgressCircle({ completed, total }: ProgressCircleProps) {
-  const percentage = total > 0 ? (completed / total) * 251.2 : 0;
+  const C = 2 * Math.PI * 28;
+  const filled = total > 0 ? (completed / total) * C : 0;
 
   return (
-    <div className="mb-4 flex items-center justify-center">
-      <div className="relative h-32 w-32">
-        <svg className="h-32 w-32 -rotate-90 transform" viewBox="0 0 100 100">
+    <div
+      className="flex items-center gap-3"
+      role="img"
+      aria-label={`${completed} dari ${total} subtes selesai`}
+    >
+      <div className="relative size-16 shrink-0">
+        <svg className="size-16 -rotate-90" viewBox="0 0 64 64">
+          <circle cx="32" cy="32" r="28" fill="none" strokeWidth="7" stroke="#e2f0e8" />
           <circle
-            cx="50"
-            cy="50"
-            r="40"
-            stroke="#d4ffea"
-            strokeWidth="20"
+            cx="32"
+            cy="32"
+            r="28"
             fill="none"
-          />
-          <circle
-            cx="50"
-            cy="50"
-            r="40"
-            stroke="#2b8057"
-            strokeWidth="20"
-            fill="none"
+            strokeWidth="7"
+            stroke="#2b7f57"
             strokeLinecap="round"
-            strokeDasharray={`${percentage} 251.2`}
+            strokeDasharray={`${filled} ${C}`}
+            className="transition-[stroke-dasharray] duration-[600ms]"
           />
         </svg>
-        <div className="absolute inset-0 flex items-center justify-center">
-          <span className="text-2xl font-bold text-gray-800">
-            {completed}/{total}
-          </span>
-        </div>
+        <b className="tabular absolute inset-0 grid place-items-center text-[15px] font-extrabold">
+          {completed}/{total}
+        </b>
+      </div>
+      <div>
+        <small className="mb-1.5 block text-[13px] font-semibold text-nero-soft">
+          Subtes
+        </small>
+        <b className="text-[15px]">
+          {total > 0 && completed === total ? "Semua selesai" : `${completed} selesai`}
+        </b>
       </div>
     </div>
   );

@@ -1,5 +1,4 @@
 import { Button } from "~/app/_components/ui/button";
-import { Card, CardContent } from "~/app/_components/ui/card";
 import { Flag } from "lucide-react";
 import Link from "next/link";
 
@@ -33,55 +32,71 @@ export function QuestionNavigation({
   onSubmit,
 }: QuestionNavigationProps) {
   return (
-    <Card>
-      <CardContent className="p-6">
-        <h3 className="mb-4 font-semibold text-gray-900">Navigasi Soal</h3>
+    <aside className="rounded-2xl border border-nero-line bg-white p-6 lg:sticky lg:top-[200px]">
+      <h3 className="text-[15px] font-bold">Navigasi Soal</h3>
 
-        {/* Question Grid */}
-        <div className="mb-6 grid grid-cols-5 gap-2 lg:grid-cols-4">
-          {questions.map((question, index) => (
-            <Button
-              key={index}
-              variant="outline"
-              size="sm"
-              className={`aspect-square text-xs ${
-                index === currentQuestionIndex
-                  ? "border-[#2b8057] bg-[#2b8057] text-white"
-                  : answeredQuestions.has(question.id)
-                    ? "border-green-300 bg-green-100 text-green-800"
-                    : "hover:border-[#2b8057]"
-              }`}
-              onClick={() => onQuestionSelect(index)}
-              disabled={isSaving}
-            >
-              {index + 1}
-            </Button>
-          ))}
-        </div>
+      {/* Question Grid */}
+      <div className="mt-3.5 grid grid-cols-5 gap-2">
+        {questions.map((question, index) => (
+          <button
+            key={index}
+            type="button"
+            aria-current={index === currentQuestionIndex ? "step" : undefined}
+            className={`tabular h-11 rounded-[10px] border-[1.5px] text-sm font-semibold transition-colors disabled:cursor-not-allowed ${
+              index === currentQuestionIndex
+                ? "border-nero-green bg-nero-green text-white"
+                : answeredQuestions.has(question.id)
+                  ? "border-nero-tint2 bg-nero-tint2 text-nero-deep"
+                  : "border-nero-line bg-white hover:border-nero-green"
+            }`}
+            onClick={() => onQuestionSelect(index)}
+            disabled={isSaving}
+          >
+            {index + 1}
+          </button>
+        ))}
+      </div>
 
-        {/* Submit Button */}
-        {!isQuizEnded && isUserRole ? (
+      <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-nero-soft">
+        <span className="flex items-center gap-1.5">
+          <i className="size-3 rounded border-[1.5px] border-nero-green bg-nero-green" />
+          Sedang dibuka
+        </span>
+        <span className="flex items-center gap-1.5">
+          <i className="size-3 rounded border-[1.5px] border-nero-tint2 bg-nero-tint2" />
+          Sudah dijawab
+        </span>
+        <span className="flex items-center gap-1.5">
+          <i className="size-3 rounded border-[1.5px] border-nero-line" />
+          Belum dijawab
+        </span>
+      </div>
+
+      {/* Submit Button */}
+      {!isQuizEnded && isUserRole ? (
+        <Button
+          onClick={onSubmit}
+          disabled={isSubmitting || isSaving || isQuizEnded}
+          className="mt-[18px] h-[46px] w-full gap-2 bg-nero-deep text-white hover:bg-[#0b2d1e]"
+        >
+          <Flag className="h-4 w-4" />
+          {isSaving
+            ? "Menyimpan..."
+            : isSubmitting
+              ? "Mengirim..."
+              : "Selesai"}
+        </Button>
+      ) : (
+        <Link href={`/quiz/${sessionId}/score`}>
           <Button
-            onClick={onSubmit}
-            disabled={isSubmitting || isSaving || isQuizEnded}
-            className="flex w-full items-center gap-2 bg-red-600 text-white hover:bg-red-700"
+            className="mt-[18px] h-[46px] w-full gap-2"
+            disabled={!isQuizEnded}
           >
             <Flag className="h-4 w-4" />
-            {isSaving
-              ? "Menyimpan..."
-              : isSubmitting
-                ? "Mengirim..."
-                : "Selesai"}
+            Lihat Hasil
           </Button>
-        ) : (
-          <Link href={`/quiz/${sessionId}/score`}>
-            <Button className="flex w-full gap-2" disabled={!isQuizEnded}>
-              <Flag className="h-4 w-4" />
-              Lihat Hasil
-            </Button>
-          </Link>
-        )}
-      </CardContent>
-    </Card>
+        </Link>
+      )}
+    </aside>
   );
 }
