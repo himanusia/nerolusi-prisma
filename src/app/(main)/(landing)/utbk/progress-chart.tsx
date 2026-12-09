@@ -31,7 +31,7 @@ export default function ProgressChart() {
       date: pkg.endTime ? format(new Date(pkg.endTime), "MMM dd") : "",
     })) || [];
 
-  const shell = "nero-in flex flex-col rounded-2xl border border-nero-deep bg-nero-deep p-6 text-white";
+  const shell = "nero-in flex min-w-0 flex-col rounded-2xl border border-nero-deep bg-nero-deep p-6 text-white";
 
   if (isLoading) {
     return (
@@ -73,7 +73,7 @@ export default function ProgressChart() {
         <h2 className="text-[17px] font-bold">Riwayat skor</h2>
         <small className="text-xs font-semibold text-[#a9cdb9]">UTBK</small>
       </div>
-      <div className="mt-4 grid flex-1 items-stretch gap-4 md:grid-cols-[minmax(0,1fr)_190px]">
+      <div className="mt-4 grid flex-1 grid-cols-1 items-stretch gap-4 md:grid-cols-[minmax(0,1fr)_190px]">
         <div className="flex items-center rounded-[14px] bg-white p-3.5 pb-2 text-nero-ink">
           <ChartContainer config={chartConfig} className="h-64 w-full">
             <LineChart

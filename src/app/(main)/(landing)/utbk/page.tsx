@@ -143,8 +143,8 @@ export default function MainPage() {
   ) : tryoutLoading ? (
     <LoadingPage />
   ) : (
-    <div className="nero-in flex size-full flex-col gap-10">
-      <section className="grid gap-5 lg:grid-cols-[7fr_5fr]">
+    <div className="nero-in flex size-full min-w-0 flex-col gap-10">
+      <section className="grid grid-cols-1 gap-5 lg:grid-cols-[7fr_5fr]">
         <ProgressChart />
         <DaftarPilihan />
       </section>
@@ -154,7 +154,7 @@ export default function MainPage() {
         onTryOutClick={handleTryOutClick}
         onPurchase={handlePurchase}
       />
-      <section className="grid gap-5 lg:grid-cols-2">
+      <section className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <JadwalKegiatan />
         <RekamanTerbaru />
       </section>
