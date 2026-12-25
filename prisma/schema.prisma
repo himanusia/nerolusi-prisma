@@ -32,6 +32,7 @@ model User {
   UserPackage        UserPackage[]
   UserMajorChoice    UserMajorChoice[]
   payments           Payment[]
+  freeTryoutRegistrations FreeTryoutRegistration[]
 }
 
 model UserMajorChoice {
@@ -425,4 +426,34 @@ enum SessionType {
 enum ModuleType {
   catatan
   bahan_materi
+}
+
+model FreeTryout {
+  id            Int                      @id @default(autoincrement())
+  title         String
+  groupLink     String
+  isOpen        Boolean                  @default(false)
+  fields        Json
+  createdAt     DateTime                 @default(now())
+  registrations FreeTryoutRegistration[]
+}
+
+model FreeTryoutRegistration {
+  id           String             @id @default(cuid())
+  freeTryoutId Int
+  userId       String
+  answers      Json
+  status       RegistrationStatus @default(pending)
+  createdAt    DateTime           @default(now())
+  verifiedAt   DateTime?
+  freeTryout   FreeTryout         @relation(fields: [freeTryoutId], references: [id], onDelete: Cascade)
+  user         User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([freeTryoutId, userId])
+}
+
+enum RegistrationStatus {
+  pending
+  verified
+  rejected
 }

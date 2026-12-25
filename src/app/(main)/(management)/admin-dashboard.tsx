@@ -18,6 +18,7 @@ import {
   RiCoinsLine,
   RiBookOpenFill,
   RiGraduationCapFill,
+  RiGiftFill,
 } from "react-icons/ri";
 import { api } from "~/trpc/react";
 import { Calendar, HelpCircle } from "lucide-react";
@@ -99,6 +100,13 @@ const adminMenuItems = [
     href: "/admin/drills",
     icon: <HelpCircle className="h-8 w-8 text-teal-600" />,
     color: "border-teal-200 hover:border-teal-300",
+  },
+  {
+    title: "Free Tryout Management",
+    description: "Manage free tryout form and registrations",
+    href: "/admin/free-tryout",
+    icon: <RiGiftFill className="h-8 w-8 text-pink-600" />,
+    color: "border-pink-200 hover:border-pink-300",
   },
   {
     title: "Jurusan Impian Management",
