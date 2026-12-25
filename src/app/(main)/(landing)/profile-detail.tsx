@@ -9,7 +9,7 @@ import { usePathname } from "next/navigation";
 import { Button } from "~/app/_components/ui/button";
 
 export default function ProfileDetail() {
-    const { data: session } = useSession();
+    const { data: session, status } = useSession();
     const user = session?.user;
     const pathname = usePathname();
     const userTokens = session?.user?.token ?? 0;
@@ -17,7 +17,7 @@ export default function ProfileDetail() {
 
   return (
     <section className="nero-in mb-10 flex flex-wrap items-center justify-between gap-6">
-      <ProfilCard user={{ image: user?.image ?? "", name: user?.name ?? "" }}>
+      <ProfilCard user={{ image: user?.image ?? "", name: user?.name ?? (status === "unauthenticated" ? "Guest" : "") }}>
         <DaysLeft />
       </ProfilCard>
       <div className="flex w-full flex-wrap items-center gap-3 md:w-auto">

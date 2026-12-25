@@ -65,6 +65,7 @@ export default function VideoHeader() {
       />
       {showToggle && (
         <div
+          data-guest-allow
           role="group"
           aria-label="Mode video"
           className="inline-flex rounded-xl border border-nero-line bg-nero-tint p-1"

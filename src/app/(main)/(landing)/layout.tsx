@@ -1,18 +1,10 @@
-import { auth } from "~/server/auth";
-import { redirect } from "next/navigation";
 import ProfileDetail from "./profile-detail";
 
-export default async function layout({
+export default function layout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const session = await auth();
-
-  if (!session) {
-    redirect("/signin");
-  }
-  
   return (
     <div className="size-full">
       <ProfileDetail />

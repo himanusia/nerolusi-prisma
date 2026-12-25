@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   createTRPCRouter,
+  publicProcedure,
   teacherProcedure,
   userProcedure,
 } from "~/server/api/trpc";
@@ -30,7 +31,7 @@ export const packageRouter = createTRPCRouter({
       });
     }),
 
-  getTryoutPackages: userProcedure
+  getTryoutPackages: publicProcedure
     .input(
       z.object({
         classId: z.number().optional(),
@@ -38,6 +39,10 @@ export const packageRouter = createTRPCRouter({
       }),
     )
     .query(async ({ ctx, input }) => {
+      // Guest tidak punya data pengerjaan/pembelian. Jangan biarkan userId
+      // undefined: Prisma akan mengembalikan data semua user.
+      const userId = ctx.session?.user?.id ?? "";
+
       return await ctx.db.package.findMany({
         where: {
           ...(input.classId && { classId: input.classId }), // Only add classId filter if it exists
@@ -45,16 +50,8 @@ export const packageRouter = createTRPCRouter({
           mode: input.isTka ? "tka" : "utbk",
         },
         include: {
-          quizSession: {
-            where: {
-              userId: ctx.session.user.id,
-            },
-          },
-          userPackage: {
-            where: {
-              userId: ctx.session.user.id,
-            },
-          },
+          quizSession: { where: { userId } },
+          userPackage: { where: { userId } },
           subtests: { select: { id: true } },
         },
       });

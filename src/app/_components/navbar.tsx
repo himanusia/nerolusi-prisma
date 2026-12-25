@@ -12,12 +12,11 @@ import {
 } from "./ui/navigation-menu";
 import { Button } from "./ui/button";
 import { cn } from "~/lib/utils";
-import { useSession, signOut, signIn } from "next-auth/react";
+import { useSession, signOut } from "next-auth/react";
 // import { GoFile, GoVideo } from "react-icons/go";
 // import { GrScorecard } from "react-icons/gr";
 import React, { useEffect, useRef, useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
-import { FaGoogle } from "react-icons/fa";
 import { usePathname } from "next/navigation";
 import { HiMenu, HiX } from "react-icons/hi";
 import { HiHome, HiMiniVideoCamera } from "react-icons/hi2";
@@ -348,19 +347,50 @@ export default function Navbar() {
                 </div>
               )}
             </div>
-          ) : (
-            <Button
-              variant={"ghost"}
-              onClick={() =>
-                signIn("google", {
-                  callbackUrl: "/",
-                })
-              }
-              className="border"
-            >
-              <FaGoogle className="mr-2" />
-              Sign In
-            </Button>
+          ) : session.status === "loading" ? null : (
+            <div className="relative" ref={profileDropdownRef}>
+              <button
+                onClick={toggleProfileDropdown}
+                aria-haspopup="menu"
+                aria-expanded={isProfileDropdownOpen}
+                aria-label="Menu akun"
+                className={cn(
+                  "flex items-center gap-2.5 rounded-xl py-1 pl-3 pr-1.5 text-sm font-semibold transition-colors hover:bg-nero-tint",
+                  isProfileDropdownOpen && "bg-nero-tint",
+                )}
+              >
+                <span>Guest</span>
+                <Avatar className="h-[38px] w-[38px] border-2 border-nero-tint2">
+                  <AvatarFallback>G</AvatarFallback>
+                </Avatar>
+                <HiChevronDown
+                  className={cn(
+                    "h-4 w-4 text-nero-soft transition-transform",
+                    isProfileDropdownOpen && "rotate-180",
+                  )}
+                />
+              </button>
+
+              {isProfileDropdownOpen && (
+                <div
+                  role="menu"
+                  className="nero-pop absolute right-0 top-[calc(100%+10px)] z-50 w-64 rounded-2xl border border-nero-line bg-white p-2 shadow-[0_20px_44px_-20px_rgba(18,64,44,.4)]"
+                >
+                  <p className="px-3 pb-3 pt-2 text-[13px] text-nero-soft">
+                    Kamu masih sebagai guest.
+                  </p>
+                  <Button asChild className="w-full">
+                    <Link
+                      href="/signin"
+                      role="menuitem"
+                      onClick={closeProfileDropdown}
+                    >
+                      Login
+                    </Link>
+                  </Button>
+                </div>
+              )}
+            </div>
           )}
         </div>
 
@@ -401,20 +431,18 @@ export default function Navbar() {
                     <p className="text-xs text-gray-500">{user.email}</p>
                   </div>
                 </div>
-              ) : (
+              ) : session.status === "loading" ? null : (
                 <div className="mb-4 border-b border-gray-200 pb-4">
-                  <Button
-                    variant={"ghost"}
-                    onClick={() => {
-                      signIn("google", {
-                        callbackUrl: "/",
-                      });
-                      setIsMobileMenuOpen(false);
-                    }}
-                    className="w-full border"
-                  >
-                    <FaGoogle className="mr-2" />
-                    Sign In
+                  <div className="mb-3 flex items-center gap-3">
+                    <Avatar className="h-12 w-12">
+                      <AvatarFallback>G</AvatarFallback>
+                    </Avatar>
+                    <span className="text-sm font-medium text-black">Guest</span>
+                  </div>
+                  <Button asChild className="w-full">
+                    <Link href="/signin" onClick={closeMobileMenu}>
+                      Login
+                    </Link>
                   </Button>
                 </div>
               )}

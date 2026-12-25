@@ -1,5 +1,6 @@
 "use client";
 
+import { useSession } from "next-auth/react";
 import {
   ChartContainer,
   ChartTooltip,
@@ -19,9 +20,11 @@ const chartConfig = {
 };
 
 export default function ProgressChart() {
-  const { data: packages, isLoading } = api.quiz.getPastScores.useQuery({
-    limit: 10,
-  });
+  const { data: session } = useSession();
+  const { data: packages, isLoading } = api.quiz.getPastScores.useQuery(
+    { limit: 10 },
+    { enabled: !!session },
+  );
 
   const chartData =
     packages?.map((pkg, index) => ({

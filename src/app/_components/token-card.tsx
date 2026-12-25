@@ -29,7 +29,7 @@ export default function TokenCard({ tokenAmount, isMini }: TokenCardProps) {
     data: pricingData,
     isLoading: isPricingLoading,
     isError: isPricingError,
-  } = api.payment.getPrice.useQuery();
+  } = api.payment.getPrice.useQuery(undefined, { enabled: !!session });
 
   // useEffect(() => {
   //   if (pricingData) {

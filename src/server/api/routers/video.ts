@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   createTRPCRouter,
+  publicProcedure,
   subscriberProcedure,
   teacherProcedure,
   userProcedure,
@@ -31,9 +32,8 @@ export const videoRouter = createTRPCRouter({
     return videos;
   }),
 
-  getRecentRekamanUTBKVideos: userProcedure.query(async ({ ctx }) => {
-
-    if (!ctx.session.user.classid) {
+  getRecentRekamanUTBKVideos: publicProcedure.query(async ({ ctx }) => {
+    if (!ctx.session?.user?.classid) {
       return [];
     }
 

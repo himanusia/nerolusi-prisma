@@ -24,11 +24,7 @@ function ConditionalPage() {
     return <LoadingPage />;
   }
 
-  if (!session?.user) {
-    redirect("/signin");
-  }
-
-  if (session.user.role === "admin") {
+  if (session?.user.role === "admin") {
     return <AdminDashboard />;
   } else {
     redirect('/utbk');

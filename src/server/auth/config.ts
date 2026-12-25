@@ -24,6 +24,12 @@ declare module "next-auth" {
 export const authConfig = {
   providers: [Google],
   adapter: PrismaAdapter(db),
+  session: {
+    // Login bertahan sampai logout. Browser membatasi umur cookie maksimal
+    // 400 hari, dan masa berlakunya diperpanjang setiap website dibuka lagi.
+    maxAge: 60 * 60 * 24 * 400,
+    updateAge: 60 * 60 * 24,
+  },
   events: {
     async createUser({ user }) {
       if (user.email && defaultAdmin.includes(user.email)) {

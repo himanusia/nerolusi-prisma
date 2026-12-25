@@ -1,12 +1,17 @@
 "use client";
 
+import { useSession } from "next-auth/react";
 import { Button } from "~/app/_components/ui/button";
 import { api } from "~/trpc/react";
 import Link from "next/link";
 import { Skeleton } from "~/app/_components/ui/skeleton";
 
 export default function DaftarPilihan() {
-  const { data: profileData, isLoading } = api.user.getProfile.useQuery();
+  const { data: session } = useSession();
+  const { data: profileData, isLoading } = api.user.getProfile.useQuery(
+    undefined,
+    { enabled: !!session },
+  );
 
   const majorChoices = profileData?.majorChoices || [];
 

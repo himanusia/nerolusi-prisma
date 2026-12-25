@@ -33,6 +33,7 @@ export default function Mode() {
 
   return (
     <div
+      data-guest-allow
       role="group"
       aria-label="Mode"
       className="inline-flex rounded-xl border border-nero-line bg-nero-tint p-1"

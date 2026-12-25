@@ -6,7 +6,7 @@ import {
 } from "~/server/api/trpc";
 
 export const eventRouter = createTRPCRouter({
-  getAllEvents: userProcedure
+  getAllEvents: publicProcedure
     .input(
       z
         .object({
@@ -26,7 +26,7 @@ export const eventRouter = createTRPCRouter({
           },
           {
             OR: [
-              { classId: ctx.session.user.classid ?? null},
+              { classId: ctx.session?.user?.classid ?? null},
               { classId: null },
             ],
           },
@@ -38,7 +38,10 @@ export const eventRouter = createTRPCRouter({
         take: input?.limit,
       });
 
-      return events;
+      // Link kegiatan hanya untuk yang sudah login.
+      return ctx.session?.user
+        ? events
+        : events.map((event) => ({ ...event, url: null }));
     }),
 
   // Get event by ID
