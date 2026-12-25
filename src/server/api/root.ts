@@ -10,6 +10,7 @@ import { materiRouter } from "./routers/materi";
 import { modulRouter } from "./routers/modul";
 import { paymentRouter } from "./routers/payment";
 import { eventRouter } from "./routers/event";
+import { majorRouter } from "./routers/major";
 
 /**
  * This is the primary router for your server.
@@ -28,6 +29,7 @@ export const appRouter = createTRPCRouter({
   modul: modulRouter,
   payment: paymentRouter,
   event: eventRouter,
+  major: majorRouter,
 });
 
 // export type definition of API
