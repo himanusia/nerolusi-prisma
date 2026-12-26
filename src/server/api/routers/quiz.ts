@@ -1,5 +1,6 @@
 import { SubtestType, QuestionType, SessionType } from "@prisma/client";
 import { z } from "zod";
+import { getTryoutSummary } from "~/lib/tryoutScore";
 import {
   adminProcedure,
   createTRPCRouter,
@@ -133,20 +134,9 @@ export const quizRouter = createTRPCRouter({
 
           const isPackageEndDatePassed = pkg.TOend < new Date();
 
-          const totalScore = subtestsWithScores.reduce((sum, subtest) => {
-            const session = subtest.quizSession[0];
-            if (!session) return sum;
-            const score = Math.min(session.score ?? 0, 1000);
-
-            const totalQuestions = session.numQuestion || 0;
-            const correctAnswers = session.numCorrect || 0;
-            const emptyAnswers = totalQuestions - (session.numAnswered ?? 0);
-
-            const wrongAnswers = totalQuestions - correctAnswers - emptyAnswers;
-            const adjustedScore = Math.max(score - wrongAnswers, 0);
-            return sum + adjustedScore;
-          }, 0);
-          const averageScore = totalScore / subtestsWithScores.length;
+          const { averageScore } = getTryoutSummary(
+            subtestsWithScores.map((subtest) => subtest.quizSession[0]),
+          );
 
           // Get the most recent completion date
           const mostRecentEndTime = subtestsWithScores.reduce(
@@ -163,7 +153,7 @@ export const quizRouter = createTRPCRouter({
           return {
             id: pkg.id,
             name: pkg.name,
-            averageScore: isPackageEndDatePassed ? Math.round(averageScore) : 0,
+            averageScore: isPackageEndDatePassed ? averageScore : 0,
             completedSubtests: subtestsWithScores.length,
             totalSubtests: pkg.subtests.length,
             endTime: mostRecentEndTime,
@@ -303,40 +293,9 @@ export const quizRouter = createTRPCRouter({
         return indexA - indexB;
       });
 
-      // Calculate totals
-      const totalQuestions = sortedSubtests.reduce(
-        (sum, subtest) => sum + (subtest.quizSession?.[0]?.numQuestion ?? 0),
-        0,
+      const summary = getTryoutSummary(
+        sortedSubtests.map((subtest) => subtest.quizSession[0]),
       );
-
-      const totalCorrect = sortedSubtests.reduce(
-        (sum, subtest) => sum + (subtest.quizSession?.[0]?.numCorrect ?? 0),
-        0,
-      );
-
-      const totalAnswered = sortedSubtests.reduce(
-        (sum, subtest) => sum + (subtest.quizSession?.[0]?.numAnswered ?? 0),
-        0,
-      );
-
-      const totalScore = sortedSubtests.reduce((sum, subtest) => {
-        const session = subtest.quizSession[0];
-        if (!session) return sum;
-        const score = Math.min(session.score ?? 0, 1000);
-
-        const totalQuestions = session.numQuestion || 0;
-        const correctAnswers = session.numCorrect || 0;
-        const emptyAnswers = totalQuestions - (session.numAnswered ?? 0);
-
-        const wrongAnswers = totalQuestions - correctAnswers - emptyAnswers;
-        const adjustedScore = Math.max(score - wrongAnswers, 0);
-        return sum + adjustedScore;
-      }, 0);
-
-      const averageScore = totalScore / sortedSubtests.length;
-
-      const totalKosong = totalQuestions - totalAnswered;
-      const totalWrong = totalQuestions - totalCorrect - totalKosong;
 
       const completedCount = sortedSubtests.filter(
         (s) =>
@@ -350,11 +309,11 @@ export const quizRouter = createTRPCRouter({
       return {
         packageName: packageData.name,
         TOend: packageData.TOend,
-        totalQuestions,
-        totalCorrect,
-        totalWrong,
-        totalKosong,
-        averageScore: Math.round(averageScore),
+        totalQuestions: summary.total,
+        totalCorrect: summary.correct,
+        totalWrong: summary.wrong,
+        totalKosong: summary.empty,
+        averageScore: summary.averageScore,
         completedCount,
         totalSubtests: sortedSubtests.length,
         isPackageEndDatePassed,

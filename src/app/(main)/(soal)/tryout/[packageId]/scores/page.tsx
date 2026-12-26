@@ -4,6 +4,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import ErrorPage from "~/app/error";
 import LoadingPage from "~/app/loading";
+import { getSubtestResult } from "~/lib/tryoutScore";
 import { api } from "~/trpc/react";
 import { toast } from "sonner";
 import { ArrowLeft, Clock } from "lucide-react";
@@ -140,20 +141,7 @@ export default function ScoresPage() {
             <ul>
               {sortedSubtests.map((subtest) => {
                 const subtestName = getSubtestDisplayName(subtest.type);
-                const score = Math.min(
-                  subtest.quizSession?.[0]?.score || 0,
-                  1000,
-                );
-                const totalQuestions =
-                  subtest.quizSession?.[0]?.numQuestion || 0;
-                const correctAnswers =
-                  subtest.quizSession?.[0]?.numCorrect || 0;
-                const emptyAnswers =
-                  totalQuestions -
-                  (subtest.quizSession?.[0]?.numAnswered ?? 0);
-                const wrongAnswers =
-                  totalQuestions - correctAnswers - emptyAnswers;
-                const adjustedScore = Math.max(score - wrongAnswers, 0);
+                const result = getSubtestResult(subtest.quizSession?.[0]);
                 const isCompleted =
                   subtest.quizSession?.[0] &&
                   new Date(subtest.quizSession[0].endTime ?? "") <=
@@ -164,11 +152,11 @@ export default function ScoresPage() {
                     key={subtest.id}
                     subtestShort={subtestName.short}
                     subtestFull={subtestName.full}
-                    score={adjustedScore}
-                    totalQuestions={totalQuestions}
-                    correctAnswers={correctAnswers}
-                    wrongAnswers={wrongAnswers}
-                    emptyAnswers={emptyAnswers}
+                    score={result.score}
+                    totalQuestions={result.total}
+                    correctAnswers={result.correct}
+                    wrongAnswers={result.wrong}
+                    emptyAnswers={result.empty}
                     isCompleted={isCompleted}
                     isPackageEndDatePassed={
                       scoresSummary.isPackageEndDatePassed

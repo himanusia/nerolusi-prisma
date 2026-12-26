@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { auth } from '~/server/auth';
 import { db } from '~/server/db';
-import { generateCertificate } from '~/lib/certificate-generator';
+import { generateCertificate, getUtbkYear } from '~/lib/certificate-generator';
+import { getSubtestResult, getTryoutSummary } from '~/lib/tryoutScore';
 
 export async function GET(
   request: Request,
@@ -30,7 +31,8 @@ export async function GET(
           include: {
             quizSession: {
               where: { userId },
-              orderBy: { startTime: 'desc' },
+              // Urutan sama dengan halaman skor, supaya sesinya pasti sama.
+              orderBy: { endTime: 'desc' },
               take: 1,
             },
           },
@@ -74,74 +76,25 @@ export async function GET(
       );
     }
 
-    // Calculate scores
-    const subtestOrder = ['pu', 'ppu', 'pbm', 'pk', 'lbi', 'lbe', 'pm'];
-    const sortedSubtests = packageData.subtests.sort((a, b) => {
-      const indexA = subtestOrder.indexOf(a.type);
-      const indexB = subtestOrder.indexOf(b.type);
-      return indexA - indexB;
-    });
+    const testDate = packageData.TOend;
 
-    const totalQuestions =
-      sortedSubtests.reduce(
-        (sum, subtest) => sum + (subtest.quizSession[0]?.numQuestion ?? 0),
-        0
-      ) || 0;
-
-    const totalCorrect =
-      sortedSubtests.reduce(
-        (sum, subtest) => sum + (subtest.quizSession[0]?.numCorrect ?? 0),
-        0
-      ) || 0;
-
-    const totalAnswered =
-      sortedSubtests.reduce(
-        (sum, subtest) => sum + (subtest.quizSession[0]?.numAnswered ?? 0),
-        0
-      ) || 0;
-
-    const totalEmpty = totalQuestions - totalAnswered;
-    const totalWrong = totalQuestions - totalCorrect - totalEmpty;
-
-    const averageScore =
-      sortedSubtests.reduce(
-        (sum, subtest) => sum + (subtest.quizSession[0]?.score ?? 0),
-        0
-      ) / (sortedSubtests.length || 1) || 0;
-
-    // Get individual scores
-    const getScoreByType = (type: string) => {
-      const subtest = sortedSubtests.find((s) => s.type === type);
-      return subtest?.quizSession[0]?.score ?? 0;
-    };
-
-    const testDate = packageData.TOend || new Date();
-    const testYear = testDate.getFullYear();
-    
-    const testName = packageData.name;
-
-    // Generate certificate
     const pdfBytes = await generateCertificate({
       name: user.name,
       birthDate: user.birthDate,
       birthPlace: user.birthPlace,
       school: user.school,
-      testDate: testDate,
-      testName: testName,
-      testYear: testYear,
-      averageScore: averageScore,
-      correctAnswers: totalCorrect,
-      wrongAnswers: totalWrong,
-      emptyAnswers: totalEmpty,
-      scores: {
-        kpu: getScoreByType('pu'),
-        kk: getScoreByType('pk'),
-        kpbm: getScoreByType('ppu'),
-        kmbm: getScoreByType('pbm'),
-        lbi: getScoreByType('lbi'),
-        lbe: getScoreByType('lbe'),
-        pm: getScoreByType('pm'),
-      },
+      testDate,
+      testName: packageData.name,
+      testYear: getUtbkYear(testDate),
+      summary: getTryoutSummary(
+        packageData.subtests.map((subtest) => subtest.quizSession[0]),
+      ),
+      scores: Object.fromEntries(
+        packageData.subtests.map((subtest) => [
+          subtest.type,
+          getSubtestResult(subtest.quizSession[0]).score,
+        ]),
+      ),
     });
 
     // Return PDF as response

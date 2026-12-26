@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, ChevronRight, Lock } from "lucide-react";
+import { getSubtestResult } from "~/lib/tryoutScore";
 import { getSubtestDisplayName } from "./subtest-utils";
 
 interface SubtestListItemProps {
@@ -13,6 +14,7 @@ interface SubtestListItemProps {
       endTime?: Date | string | null;
       score?: number | null;
       numCorrect?: number | null;
+      numAnswered?: number | null;
       numQuestion?: number | null;
     }>;
   };
@@ -34,6 +36,7 @@ export function SubtestListItem({
   const subtestName = getSubtestDisplayName(subtest.type || "");
   const interactive = isSubmitted || isCurrentSubtest;
   const session = subtest.quizSession?.[0];
+  const { score } = getSubtestResult(session);
 
   return (
     <button
@@ -75,7 +78,7 @@ export function SubtestListItem({
         >
           {isSubmitted
             ? isPackageEndDatePassed && session
-              ? `Skor ${session.score ?? 0} · ${session.numCorrect ?? 0}/${session.numQuestion ?? 0} benar`
+              ? `Skor ${score} · ${session.numCorrect ?? 0}/${session.numQuestion ?? 0} benar`
               : "Sudah dikerjakan"
             : subtest._count
               ? `${subtest._count.questions} soal · ${subtest.duration ?? "?"} menit`
@@ -84,7 +87,7 @@ export function SubtestListItem({
       </span>
       {isSubmitted && isPackageEndDatePassed && session ? (
         <span className="tabular grid h-8 min-w-11 place-items-center rounded-[9px] bg-nero-tint2 px-2.5 font-extrabold text-nero-deep">
-          {session.score ?? 0}
+          {score}
         </span>
       ) : (
         <ChevronRight className="size-4 text-nero-faint" />

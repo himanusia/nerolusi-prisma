@@ -8,6 +8,7 @@ import {
 } from "~/app/_components/ui/dialog";
 import { Button } from "~/app/_components/ui/button";
 import { getSubtestCode } from "~/app/_components/constants";
+import { getSubtestResult } from "~/lib/tryoutScore";
 import { getSubtestDisplayName } from "./subtest-utils";
 
 interface SubtestDialogProps {
@@ -22,6 +23,7 @@ interface SubtestDialogProps {
       endTime?: Date | string | null;
       score?: number | null;
       numCorrect?: number | null;
+      numAnswered?: number | null;
       numQuestion?: number | null;
     }>;
   } | null;
@@ -74,7 +76,7 @@ export function SubtestDialog({
                 <p className="text-nero-soft">{subtestName.full}</p>
                 {subtest.quizSession?.[0]?.score && (
                   <p className="text-lg font-semibold text-nero-green">
-                    Score: {subtest.quizSession[0].score} |{" "}
+                    Skor: {getSubtestResult(subtest.quizSession[0]).score} |{" "}
                     {subtest.quizSession[0].numCorrect}/
                     {subtest.quizSession[0].numQuestion}
                   </p>
