@@ -29,10 +29,6 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="id" className={jakarta.variable}>
-      <head>
-        <script defer src={process.env.ANALYTICS_SRC} data-website-id={process.env.ANALYTICS_ID}></script>
-      </head>
-      
       <body>
         <SessionProvider>
           <TRPCReactProvider>
