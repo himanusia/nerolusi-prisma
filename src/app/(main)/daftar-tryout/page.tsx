@@ -8,7 +8,7 @@ import LoadingPage from "~/app/loading";
 import { Button } from "~/app/_components/ui/button";
 import { Input } from "~/app/_components/ui/input";
 import { Textarea } from "~/app/_components/ui/textarea";
-import type { FormField, FormValues } from "~/lib/freeTryout";
+import { getLinks, type FormField, type FormValues } from "~/lib/freeTryout";
 import ImageField from "./image-field";
 import { api } from "~/trpc/react";
 
@@ -112,27 +112,38 @@ function RegistrationForm({
     onSuccess: ({ groupLink }) => {
       void utils.freeTryout.getForm.invalidate();
       // Kalau grupnya sudah dibuka dari form, tidak perlu diarahkan lagi.
-      if (!fields.some((f) => f.type === "image" && f.link === groupLink)) {
+      if (!fields.some((f) => f.type === "image" && getLinks(f).includes(groupLink))) {
         window.location.href = groupLink;
       }
     },
-    onError: (error) => toast.error(error.message),
+    onError: (error) =>
+      toast.error(
+        error.data?.code === "UNAUTHORIZED"
+          ? "Login kamu belum terbaca. Klik Daftar sekali lagi, atau login ulang."
+          : error.message,
+      ),
   });
 
   const set = (field: string, value: string | string[]) =>
     setValues((current) => ({ ...current, [field]: value }));
+
+  const imagesOf = (current: FormValues, id: string) => {
+    const value = current[id];
+    return Array.isArray(value) ? value : [];
+  };
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     const missing = fields.find(
       (f) =>
         f.required &&
-        (f.type === "checkbox" || f.type === "image") &&
-        !values[f.id]?.length,
+        (f.type === "image"
+          ? imagesOf(values, f.id).length < (f.minImages ?? 1)
+          : f.type === "checkbox" && !values[f.id]?.length),
     );
     if (missing) {
       toast.error(
-        `${missing.label}: ${missing.type === "image" ? "upload gambarnya dulu" : "pilih minimal satu"}.`,
+        `${missing.label}: ${missing.type === "image" ? `upload minimal ${missing.minImages ?? 1} foto` : "pilih minimal satu"}.`,
       );
       return;
     }
@@ -162,9 +173,23 @@ function RegistrationForm({
             <ImageField
               key={field.id}
               label={label}
-              link={field.link}
-              value={value as string}
-              onChange={(url) => set(field.id, url)}
+              links={getLinks(field)}
+              min={field.minImages ?? 1}
+              value={imagesOf(values, field.id)}
+              onAdd={(url) =>
+                setValues((current) => ({
+                  ...current,
+                  [field.id]: [...imagesOf(current, field.id), url],
+                }))
+              }
+              onRemove={(url) =>
+                setValues((current) => ({
+                  ...current,
+                  [field.id]: imagesOf(current, field.id).filter(
+                    (item) => item !== url,
+                  ),
+                }))
+              }
               onUploading={(active) =>
                 setUploading((count) => count + (active ? 1 : -1))
               }

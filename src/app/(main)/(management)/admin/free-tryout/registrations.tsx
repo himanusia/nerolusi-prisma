@@ -22,8 +22,9 @@ import {
   TableHeader,
   TableRow,
 } from "~/app/_components/ui/table";
-import { isUploadedImage } from "~/lib/freeTryout";
+import { getImages, getProofSrc } from "~/lib/freeTryout";
 import { api, type RouterOutputs } from "~/trpc/react";
+import ProofImages from "./proof-images";
 
 type Row = RouterOutputs["freeTryout"]["registrations"][number];
 
@@ -47,26 +48,6 @@ const answerOf = (row: Row, id: string) =>
   row.answers.find((a) => a.id === id)?.value ?? "";
 const date = (value: Date | string) =>
   new Date(value).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" });
-
-function AnswerValue({ value }: { value: string }) {
-  if (!isUploadedImage(value)) return <>{value || "-"}</>;
-  return (
-    <a
-      href={value}
-      target="_blank"
-      rel="noopener noreferrer"
-      title="Buka gambar ukuran penuh"
-    >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={value}
-        alt="Bukti"
-        loading="lazy"
-        className="h-24 w-16 rounded-md border object-cover object-top hover:opacity-80"
-      />
-    </a>
-  );
-}
 
 export default function Registrations({
   id,
@@ -117,12 +98,24 @@ export default function Registrations({
     const sheet = workbook.addWorksheet("Pendaftar", {
       views: [{ state: "frozen", ySplit: 1 }],
     });
+    // Satu sel Excel hanya bisa berisi satu link, jadi tiap foto punya kolom.
+    const excelColumns = columns.flatMap(([key, label]) => {
+      const count = Math.max(
+        1,
+        ...(rows ?? []).map((row) => getImages(answerOf(row, key)).length),
+      );
+      return Array.from({ length: count }, (_, index) => ({
+        key,
+        index,
+        label: count > 1 ? `${label} (${index + 1})` : label,
+      }));
+    });
     sheet.addRow([
       "Tanggal daftar",
       "Status",
       "Akun (nama)",
       "Akun (email)",
-      ...columns.map(([, label]) => label),
+      ...excelColumns.map(({ label }) => label),
     ]);
     for (const row of rows ?? []) {
       sheet.addRow([
@@ -130,11 +123,16 @@ export default function Registrations({
         STATUS[row.status].label,
         row.user.name,
         row.user.email,
-        ...columns.map(([key]) => {
+        ...excelColumns.map(({ key, index }) => {
           const value = answerOf(row, key);
-          return isUploadedImage(value)
-            ? { text: "Lihat gambar", hyperlink: value }
-            : value;
+          const images = getImages(value);
+          if (!images.length) return index === 0 ? value : "";
+          return images[index]
+            ? {
+                text: "Lihat gambar",
+                hyperlink: window.location.origin + getProofSrc(images[index]),
+              }
+            : "";
         }),
       ]);
     }
@@ -220,7 +218,14 @@ export default function Registrations({
                   </TableCell>
                   {columns.map(([key]) => (
                     <TableCell key={key}>
-                      <AnswerValue value={answerOf(row, key)} />
+                      {getImages(answerOf(row, key)).length ? (
+                        <ProofImages
+                          images={getImages(answerOf(row, key))}
+                          title={row.user.name ?? "Bukti"}
+                        />
+                      ) : (
+                        answerOf(row, key) || "-"
+                      )}
                     </TableCell>
                   ))}
                   <TableCell>

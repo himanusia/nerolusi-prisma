@@ -1,8 +1,16 @@
 "use client";
 
-import { ExternalLink, ImageUp, Loader2 } from "lucide-react";
-import { useId, useState, type ChangeEvent, type ReactNode } from "react";
+import { ExternalLink, ImageUp, Loader2, X } from "lucide-react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type ReactNode,
+} from "react";
 import { toast } from "sonner";
+import { MAX_IMAGES } from "~/lib/freeTryout";
 import { uploadFiles } from "~/utils/uploadthing";
 
 const ACCEPT = ["image/jpeg", "image/png"];
@@ -30,79 +38,122 @@ async function shrink(file: File): Promise<File> {
 
 export default function ImageField({
   label,
-  link,
+  links,
+  min,
   value,
-  onChange,
+  onAdd,
+  onRemove,
   onUploading,
 }: {
   label: ReactNode;
-  link?: string;
-  value: string;
-  onChange: (url: string) => void;
+  links: string[];
+  min: number;
+  value: string[];
+  onAdd: (url: string) => void;
+  onRemove: (url: string) => void;
   onUploading: (active: boolean) => void;
 }) {
   const id = useId();
-  const [loading, setLoading] = useState(false);
+  const [pending, setPending] = useState(0);
+  // Pratinjau memakai file di HP siswa, jadi tidak perlu diunduh lagi.
+  const previews = useRef(new Map<string, string>());
 
-  const handleFile = async (event: ChangeEvent<HTMLInputElement>) => {
-    const input = event.target;
-    const file = input.files?.[0];
-    if (!file) return;
-    if (!ACCEPT.includes(file.type)) {
-      toast.error("File harus JPG atau PNG.");
-      input.value = "";
-      return;
-    }
+  useEffect(() => {
+    const map = previews.current;
+    return () => map.forEach((preview) => URL.revokeObjectURL(preview));
+  }, []);
 
-    setLoading(true);
-    onUploading(true);
+  const upload = async (file: File) => {
+    setPending((count) => count + 1);
     try {
       let ready: File;
       try {
         ready = await shrink(file);
       } catch {
-        toast.error("Gambar tidak bisa dibaca. Coba file lain.");
+        toast.error(`${file.name} tidak bisa dibaca. Coba file lain.`);
         return;
       }
       const [uploaded] = await uploadFiles("buktiUploader", { files: [ready] });
       if (!uploaded?.url) throw new Error("Upload kosong");
-      onChange(uploaded.url);
+      previews.current.set(uploaded.url, URL.createObjectURL(ready));
+      onAdd(uploaded.url);
     } catch (error) {
       console.error(error);
-      toast.error("Upload gagal. Cek koneksi internet, lalu coba lagi.");
+      toast.error(
+        `${file.name} gagal di-upload. Cek koneksi internet, lalu coba lagi.`,
+      );
     } finally {
-      input.value = "";
-      setLoading(false);
-      onUploading(false);
+      setPending((count) => count - 1);
     }
   };
+
+  const handleFiles = async (event: ChangeEvent<HTMLInputElement>) => {
+    const input = event.target;
+    const chosen = [...(input.files ?? [])];
+    input.value = "";
+
+    const images = chosen.filter((file) => ACCEPT.includes(file.type));
+    if (images.length < chosen.length) toast.error("File harus JPG atau PNG.");
+    const room = MAX_IMAGES - value.length;
+    if (images.length > room) toast.error(`Paling banyak ${MAX_IMAGES} foto.`);
+    if (!images.length || room <= 0) return;
+
+    onUploading(true);
+    // Satu per satu, supaya HP dan koneksi lambat tidak kewalahan.
+    for (const file of images.slice(0, room)) await upload(file);
+    onUploading(false);
+  };
+
+  const loading = pending > 0;
 
   return (
     <div className="space-y-2">
       <p className="text-sm font-semibold">{label}</p>
-      {link && (
-        <a
-          href={link}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-nero-green underline underline-offset-2"
-        >
-          Buka link
-          <ExternalLink className="size-3.5" />
-        </a>
+      {links.length > 0 && (
+        <div className="flex flex-wrap gap-x-4 gap-y-1.5">
+          {links.map((link, index) => (
+            <a
+              key={link}
+              href={link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-nero-green underline underline-offset-2"
+            >
+              Buka link{links.length > 1 && ` ${index + 1}`}
+              <ExternalLink className="size-3.5" />
+            </a>
+          ))}
+        </div>
       )}
-      <label
-        htmlFor={id}
-        className="flex cursor-pointer items-center gap-3.5 rounded-xl border-[1.5px] border-dashed border-nero-line p-3.5 text-sm transition-colors focus-within:border-nero-green hover:border-nero-green hover:bg-nero-bg"
-      >
-        {value && !loading ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={value}
-            alt="Gambar yang sudah di-upload"
-            className="h-20 w-14 shrink-0 rounded-md border border-nero-line object-cover object-top"
-          />
-        ) : (
+
+      {value.length > 0 && (
+        <div className="flex flex-wrap gap-3.5 pt-2">
+          {value.map((url, index) => (
+            <div key={url} className="relative">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={previews.current.get(url) ?? url}
+                alt={`Foto ${index + 1}`}
+                className="h-28 w-20 rounded-lg border border-nero-line object-cover object-top"
+              />
+              <button
+                type="button"
+                aria-label={`Hapus foto ${index + 1}`}
+                onClick={() => onRemove(url)}
+                className="absolute -right-2 -top-2 grid size-7 place-items-center rounded-full border border-nero-line bg-white text-nero-red shadow-sm"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {value.length < MAX_IMAGES && (
+        <label
+          htmlFor={id}
+          className="flex cursor-pointer items-center gap-3.5 rounded-xl border-[1.5px] border-dashed border-nero-line p-3.5 text-sm transition-colors focus-within:border-nero-green hover:border-nero-green hover:bg-nero-bg"
+        >
           <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-nero-tint2 text-nero-green">
             {loading ? (
               <Loader2 className="size-5 animate-spin" />
@@ -110,28 +161,31 @@ export default function ImageField({
               <ImageUp className="size-5" />
             )}
           </span>
-        )}
-        <span>
-          <b className="block">
-            {loading
-              ? "Mengupload..."
-              : value
-                ? "Sudah di-upload"
-                : "Pilih gambar"}
-          </b>
-          <span className="text-nero-soft">
-            {value && !loading ? "Klik untuk mengganti" : "JPG atau PNG"}
+          <span>
+            <b className="block">
+              {loading
+                ? "Mengupload..."
+                : value.length
+                  ? "Tambah foto"
+                  : "Pilih foto"}
+            </b>
+            <span className="text-nero-soft">
+              {min > 1
+                ? `${value.length} dari minimal ${min} foto. JPG atau PNG, bisa pilih beberapa.`
+                : "JPG atau PNG, bisa pilih beberapa."}
+            </span>
           </span>
-        </span>
-        <input
-          id={id}
-          type="file"
-          accept={ACCEPT.join(",")}
-          className="sr-only"
-          disabled={loading}
-          onChange={(event) => void handleFile(event)}
-        />
-      </label>
+          <input
+            id={id}
+            type="file"
+            accept={ACCEPT.join(",")}
+            multiple
+            className="sr-only"
+            disabled={loading}
+            onChange={(event) => void handleFiles(event)}
+          />
+        </label>
+      )}
     </div>
   );
 }

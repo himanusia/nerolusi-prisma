@@ -12,6 +12,7 @@ import {
   FIELD_TYPES,
   PROOF_FIELDS,
   hasOptions,
+  MAX_IMAGES,
   type FormField,
 } from "~/lib/freeTryout";
 import { api, type RouterOutputs } from "~/trpc/react";
@@ -92,6 +93,7 @@ export default function SettingsForm({
           ? [...new Set(f.options.split("\n").map((o) => o.trim()))].filter(Boolean)
           : [],
         link: f.type === "image" ? f.link : undefined,
+        minImages: f.type === "image" ? (f.minImages ?? 1) : undefined,
       })),
     });
   };
@@ -171,13 +173,29 @@ export default function SettingsForm({
               />
             )}
             {field.type === "image" && (
-              <Input
-                type="url"
-                aria-label="Link tombol"
-                placeholder="Link akun atau grup yang dibuka siswa (https://...)"
-                value={field.link ?? ""}
-                onChange={(e) => change(index, { link: e.target.value })}
-              />
+              <>
+                <Textarea
+                  aria-label="Link tombol"
+                  placeholder="Link akun atau grup yang dibuka siswa (https://...). Kalau lebih dari satu, tulis satu link per baris."
+                  rows={3}
+                  value={field.link ?? ""}
+                  onChange={(e) => change(index, { link: e.target.value })}
+                />
+                <label className="flex items-center gap-2 text-sm">
+                  Minimal foto yang di-upload
+                  <Input
+                    type="number"
+                    className="w-20"
+                    min={1}
+                    max={MAX_IMAGES}
+                    required
+                    value={field.minImages ?? 1}
+                    onChange={(e) =>
+                      change(index, { minImages: e.target.valueAsNumber })
+                    }
+                  />
+                </label>
+              </>
             )}
             <div className="flex items-center justify-between gap-2">
               <label className="flex items-center gap-2 text-sm">

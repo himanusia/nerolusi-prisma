@@ -13,22 +13,37 @@ export const FIELD_TYPES = {
 export const hasOptions = (type: string) =>
   type === "radio" || type === "checkbox";
 
+/** Batas foto untuk satu pertanyaan upload. */
+export const MAX_IMAGES = 10;
+
+/** Link disimpan sebagai teks, satu baris satu link. */
+export const getLinks = (field: { link?: string }) =>
+  (field.link ?? "")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+
 export const fieldSchema = z.object({
   id: z.string().min(1).max(40),
   label: z.string().trim().min(1, "Pertanyaan tidak boleh kosong").max(200),
   type: z.enum(["text", "email", "tel", "textarea", "radio", "checkbox", "image"]),
   required: z.boolean(),
   options: z.array(z.string().trim().min(1).max(100)).max(30),
-  /** Tombol di pertanyaan upload, misalnya ke akun yang harus di-follow. */
+  /** Tombol di pertanyaan upload, misalnya ke akun yang harus di-follow. Lihat getLinks. */
   link: z
     .string()
     .trim()
-    .max(500)
+    .max(3000)
     .refine(
-      (v) => !v || (v.startsWith("https://") && URL.canParse(v)),
-      "Link di pertanyaan harus diawali https://",
+      (v) =>
+        getLinks({ link: v }).every(
+          (url) => url.startsWith("https://") && URL.canParse(url),
+        ),
+      "Link di pertanyaan harus diawali https://, satu link per baris",
     )
     .optional(),
+  /** Jumlah foto paling sedikit untuk pertanyaan upload. Kosong berarti 1. */
+  minImages: z.number().int().min(1).max(MAX_IMAGES).optional(),
 });
 
 export type FormField = z.infer<typeof fieldSchema>;
@@ -38,7 +53,17 @@ export type Answer = { id: string; label: string; value: string };
 
 /** Gambar hasil upload UploadThing. Alamat lain ditolak. */
 export const isUploadedImage = (value: string) =>
-  /^https:\/\/(utfs\.io|[a-z0-9-]+\.ufs\.sh)\/f\/[\w.%-]+$/i.test(value);
+  /^https:\/\/(utfs\.io|[a-z0-9-]+\.ufs\.sh)\/f\/[\w-]{20,100}$/i.test(value);
+
+/** Semua gambar dalam satu jawaban. Kosong kalau jawabannya bukan gambar. */
+export const getImages = (value: string): string[] => {
+  const urls = value.split(", ");
+  return urls.every(isUploadedImage) ? urls : [];
+};
+
+/** Alamat gambar lewat website sendiri. */
+export const getProofSrc = (url: string) =>
+  `/api/bukti/${url.slice(url.indexOf("/f/") + 3)}`;
 
 export const PROOF_FIELDS: FormField[] = [
   {
@@ -94,7 +119,16 @@ export function readAnswers(fields: FormField[], values: FormValues) {
     });
 
     if (field.required && !list.length) return error("wajib diisi.");
-    if (field.type !== "checkbox" && list.length > 1) {
+    if (field.type === "image") {
+      const min = field.minImages ?? 1;
+      if (!list.every(isUploadedImage)) return error("upload ulang gambarnya.");
+      if (list.length && list.length < min) {
+        return error(`upload minimal ${min} foto.`);
+      }
+      if (list.length > MAX_IMAGES) {
+        return error(`paling banyak ${MAX_IMAGES} foto.`);
+      }
+    } else if (field.type !== "checkbox" && list.length > 1) {
       return error("hanya boleh satu jawaban.");
     }
     if (hasOptions(field.type) && list.some((v) => !field.options.includes(v))) {
@@ -108,9 +142,6 @@ export function readAnswers(fields: FormField[], values: FormValues) {
     }
     if (value && field.type === "tel" && !/^\+?[\d\s-]{8,20}$/.test(value)) {
       return error("isi dengan nomor telepon yang benar.");
-    }
-    if (value && field.type === "image" && !isUploadedImage(value)) {
-      return error("upload ulang gambarnya.");
     }
     answers.push({ id: field.id, label: field.label, value });
   }
