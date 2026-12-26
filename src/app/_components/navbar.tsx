@@ -51,7 +51,7 @@ import { useMode } from "~/contexts/mode-context";
 //     href: "/drill/lbe",
 //   },
 //   {
-//     title: "Literasi Bahasa Indonesia",
+//     title: "Literasi Ilmu Pengetahuan",
 //     href: "/drill/lbi",
 //   },
 // ];

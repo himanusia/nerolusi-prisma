@@ -1,4 +1,5 @@
 import {
+  getSubtestCode,
   getUTBKModulSubjects,
   getUTBKSubjects,
 } from "~/app/_components/constants";
@@ -29,7 +30,7 @@ export default function ModulPage() {
               key={idx}
               href={`/modul/materi/${modul.id}`}
               slug={modul.slug}
-              title={`${modul.slug.toUpperCase().replaceAll("-", " ")}`}
+              title={`${getSubtestCode(modul.slug).replaceAll("-", " ")}`}
               subtitle={
                 modul.slug === "nerolusi-2026" ? "Modul Nerolusi" : modul.title
               }
@@ -55,7 +56,7 @@ export default function ModulPage() {
               href={`/modul/catatan/${modul.id}`}
               slug={modul.slug}
               variant="stack"
-              title={modul.slug.toUpperCase()}
+              title={getSubtestCode(modul.slug)}
             />
           ))}
         </div>

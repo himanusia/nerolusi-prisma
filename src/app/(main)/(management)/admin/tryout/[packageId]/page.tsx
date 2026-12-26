@@ -44,7 +44,7 @@ import {
 } from "~/app/_components/ui/select";
 import ErrorPage from "~/app/error";
 import LoadingPage from "~/app/loading";
-import { getAllSubjects } from "~/app/_components/constants";
+import { getAllSubjects, getSubtestCode } from "~/app/_components/constants";
 
 const SUBTEST_TYPES = [
   { value: "pu", label: "Kemampuan Penalaran Umum" },
@@ -53,7 +53,7 @@ const SUBTEST_TYPES = [
   { value: "pk", label: "Pengetahuan Kuantitatif" },
   { value: "pm", label: "Penalaran Matematika" },
   { value: "lbe", label: "Literasi Bahasa Inggris" },
-  { value: "lbi", label: "Literasi Bahasa Indonesia" },
+  { value: "lbi", label: "Literasi Ilmu Pengetahuan" },
 ];
 
 type SubtestFormData = {
@@ -547,7 +547,7 @@ export default function TryoutEditPage() {
                             {getSubtestTypeLabel(subtest.type)}
                           </h3>
                           <Badge variant="outline" className="mt-1">
-                            {subtest.type.toUpperCase()}
+                            {getSubtestCode(subtest.type)}
                           </Badge>
                         </div>
                       </div>

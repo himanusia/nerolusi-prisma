@@ -12,7 +12,7 @@ const SUBJECTS: [string, string][] = [
   ["PM", "Penalaran Matematika"],
   ["PBM", "Pemahaman Bacaan dan Menulis"],
   ["LBE", "Literasi Bahasa Inggris"],
-  ["LBI", "Literasi Bahasa Indonesia"],
+  ["LIP", "Literasi Ilmu Pengetahuan"],
 ];
 // Lembar jawaban: satu bulatan terisi per baris.
 const ANSWERS = [1, 3, 0, 2, 4, 1, 3];

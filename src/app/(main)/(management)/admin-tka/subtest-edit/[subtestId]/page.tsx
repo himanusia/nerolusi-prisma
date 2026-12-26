@@ -241,7 +241,7 @@ export default function QuizPage() {
                     case "lbe":
                       return "Literasi Bahasa Inggris";
                     case "lbi":
-                      return "Literasi Bahasa Indonesia";
+                      return "Literasi Ilmu Pengetahuan";
                     default:
                       return sessionDetails?.subtest.type;
                   }

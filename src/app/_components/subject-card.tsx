@@ -11,6 +11,7 @@ import {
   Languages,
   Lightbulb,
   MessageSquare,
+  Microscope,
   PenLine,
   Puzzle,
   Sigma,
@@ -43,11 +44,7 @@ const SUBJECT_STYLES: Record<string, SubjectStyle> = {
     gradient: "from-[#0f8a9d] to-[#22bfd4]",
     badge: "EN",
   },
-  lbi: {
-    icon: MessageSquare,
-    gradient: "from-[#d9580f] to-[#f08a3c]",
-    badge: "ID",
-  },
+  lbi: { icon: Microscope, gradient: "from-[#d9580f] to-[#f08a3c]" },
   // TKA
   "matematika-wajib": { icon: Calculator, gradient: "from-[#2552d6] to-[#4f86f7]" },
   "bahasa-indonesia": { icon: BookText, gradient: "from-[#d9580f] to-[#f08a3c]" },

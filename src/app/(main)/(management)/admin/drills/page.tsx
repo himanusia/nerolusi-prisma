@@ -34,6 +34,7 @@ import LoadingPage from "~/app/loading";
 import ErrorPage from "~/app/error";
 import {
   getSlugBySubjectName,
+  getSubtestCode,
   getSubjectType,
 } from "~/app/_components/constants";
 
@@ -144,7 +145,7 @@ export default function TKADrillsPage() {
         {filteredDrills?.map((drill) => {
           const subjectName =
             getSubjectType(drill.subject) === "utbk"
-              ? getSlugBySubjectName(drill.subject).toUpperCase()
+              ? getSubtestCode(getSlugBySubjectName(drill.subject))
               : drill.subject;
           return (
             <Card key={drill.id} className="transition-shadow hover:shadow-lg">

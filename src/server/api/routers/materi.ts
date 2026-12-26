@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { getSubjectNames } from "~/app/_components/constants";
 import { createTRPCRouter, subscriberProcedure, tkaProcedure, userProcedure } from "../trpc";
 import { is } from "date-fns/locale";
 
@@ -36,7 +37,7 @@ export const materiRouter = createTRPCRouter({
       const materials = await ctx.db.material.findMany({
         where: {
           subject: {
-            name: input.subjectName,
+            name: { in: getSubjectNames(input.subjectName) },
           },
         },
         include: {
@@ -50,7 +51,7 @@ export const materiRouter = createTRPCRouter({
 
       const subject = await ctx.db.subject.findMany({
         where: {
-          name: input.subjectName,
+          name: { in: getSubjectNames(input.subjectName) },
         },
       });
       if (subject.length === 0) {

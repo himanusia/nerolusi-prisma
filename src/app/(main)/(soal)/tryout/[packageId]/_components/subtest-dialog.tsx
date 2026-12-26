@@ -7,6 +7,7 @@ import {
   DialogTitle,
 } from "~/app/_components/ui/dialog";
 import { Button } from "~/app/_components/ui/button";
+import { getSubtestCode } from "~/app/_components/constants";
 import { getSubtestDisplayName } from "./subtest-utils";
 
 interface SubtestDialogProps {
@@ -68,7 +69,7 @@ export function SubtestDialog({
             <>
               <div>
                 <h3 className="-mt-4 text-2xl font-extrabold">
-                  {subtest.type.toUpperCase()}
+                  {getSubtestCode(subtest.type)}
                 </h3>
                 <p className="text-nero-soft">{subtestName.full}</p>
                 {subtest.quizSession?.[0]?.score && (
@@ -108,7 +109,7 @@ export function SubtestDialog({
             <>
               <div>
                 <p className="-mt-4 text-2xl font-extrabold">
-                  {subtest.type.toUpperCase()}
+                  {getSubtestCode(subtest.type)}
                 </p>
                 <p className="text-nero-soft">{subtestName.full}</p>
 

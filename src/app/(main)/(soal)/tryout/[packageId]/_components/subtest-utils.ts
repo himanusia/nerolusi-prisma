@@ -5,7 +5,7 @@ export const SUBTEST_NAMES = {
   ppu: { short: "PPU", full: "Pengetahuan dan Pemahaman Umum" },
   pbm: { short: "PBM", full: "Kemampuan Memahami Bacaan dan Menulis" },
   pk: { short: "PK", full: "Pengetahuan Kuantitatif" },
-  lbi: { short: "LBI", full: "Literasi dalam Bahasa Indonesia" },
+  lbi: { short: "LIP", full: "Literasi Ilmu Pengetahuan" },
   lbe: { short: "LBE", full: "Literasi dalam Bahasa Inggris" },
   pm: { short: "PM", full: "Penalaran Matematika" },
 } as const;

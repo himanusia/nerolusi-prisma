@@ -77,7 +77,7 @@ export default function PackageManagementPage() {
                             case "lbe":
                               return "Literasi Bahasa Inggris";
                             case "lbi":
-                              return "Literasi Bahasa Indonesia";
+                              return "Literasi Ilmu Pengetahuan";
                             default:
                               return session.subtest.type;
                           }
@@ -148,7 +148,7 @@ export default function PackageManagementPage() {
                         case "lbe":
                           return "Literasi Bahasa Inggris";
                         case "lbi":
-                          return "Literasi Bahasa Indonesia";
+                          return "Literasi Ilmu Pengetahuan";
                         default:
                           return q.type;
                       }

@@ -34,7 +34,7 @@ export function QuizHeader({
       pk: "Pengetahuan Kuantitatif",
       pm: "Penalaran Matematika",
       lbe: "Literasi Bahasa Inggris",
-      lbi: "Literasi Bahasa Indonesia",
+      lbi: "Literasi Ilmu Pengetahuan",
       matematika_wajib: "Matematika Wajib",
       bahasa_indonesia: "Bahasa Indonesia",
       bahasa_inggris: "Bahasa Inggris",

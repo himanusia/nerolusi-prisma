@@ -1,4 +1,4 @@
-import { getSlugBySubjectName, SUBJECT_CATEGORIES } from "./constants";
+import { getSubtestCode, SUBJECT_CATEGORIES } from "./constants";
 import SubjectCard from "./subject-card";
 
 interface VideoMateriProps {
@@ -31,7 +31,7 @@ export default function VideoMateri({ isTka }: VideoMateriProps) {
             {category.subjects.map((subject) => {
               const subjectTitle = isTka
                 ? subject.title
-                : getSlugBySubjectName(subject.title).toUpperCase();
+                : getSubtestCode(subject.slug);
               return (
                 <SubjectCard
                   key={subject.id}

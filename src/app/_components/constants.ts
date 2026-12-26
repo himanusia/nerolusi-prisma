@@ -175,7 +175,7 @@ export const SUBJECT_CATEGORIES: SubjectCategory[] = [
       },
       {
         id: 18,
-        title: "Literasi Bahasa Indonesia",
+        title: "Literasi Ilmu Pengetahuan",
         image: "/modul/lbind.webp",
         slug: "lbi",
       },
@@ -224,12 +224,34 @@ export const getSubjectBySlug = (slug: string): Subject | undefined => {
   return getAllSubjects().find((subject) => subject.slug === slug);
 };
 
+/** Kode internal "lbi" tetap dipakai supaya soal, skor, dan link lama tidak putus. */
+export const getSubtestCode = (code: string): string =>
+  code === "lbi" ? "LIP" : code.toUpperCase();
+
+/** Nama subtes yang sudah berganti: nama lama -> nama sekarang. */
+const RENAMED_SUBJECTS: Record<string, string> = {
+  "Literasi Bahasa Indonesia": "Literasi Ilmu Pengetahuan",
+};
+
+const currentName = (name: string) => RENAMED_SUBJECTS[name] ?? name;
+
+/** Semua nama yang mungkin tersimpan di database untuk satu subtes. */
+export const getSubjectNames = (name: string): string[] => {
+  const current = currentName(name);
+  return [
+    current,
+    ...Object.keys(RENAMED_SUBJECTS).filter(
+      (old) => RENAMED_SUBJECTS[old] === current,
+    ),
+  ];
+};
+
 export const getSubjectByName = (name: string): Subject | undefined => {
-  return getAllSubjects().find((subject) => subject.title === name);
+  return getAllSubjects().find((subject) => subject.title === currentName(name));
 };
 
 export const getSlugBySubjectName = (name: string): string | undefined => {
-  return getAllSubjects().find((subject) => subject.title === name)?.slug;
+  return getAllSubjects().find((subject) => subject.title === currentName(name))?.slug;
 }
 
 export const getSubjectType = (name: string): string | undefined => {
@@ -242,5 +264,5 @@ const subjectsInCategoryHasName = (
   category: SubjectCategory,
   name: string,
 ): boolean => {
-  return category.subjects.some((subject) => subject.title === name);
+  return category.subjects.some((subject) => subject.title === currentName(name));
 };

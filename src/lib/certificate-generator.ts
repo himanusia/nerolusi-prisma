@@ -432,7 +432,7 @@ export async function generateCertificate(data: CertificateData): Promise<Uint8A
   
   rightY -= 10;
   
-  page.drawText('Tes Literasi Bahasa:', {
+  page.drawText('Tes Literasi:', {
     x: rightX,
     y: rightY,
     size: 12,
@@ -443,7 +443,7 @@ export async function generateCertificate(data: CertificateData): Promise<Uint8A
   rightY -= 25;
   
   const literacyItems = [
-    { label: 'Literasi Bahasa Indonesia', value: data.scores.lbi },
+    { label: 'Literasi Ilmu Pengetahuan', value: data.scores.lbi },
     { label: 'Literasi Bahasa Inggris', value: data.scores.lbe },
   ];
   
