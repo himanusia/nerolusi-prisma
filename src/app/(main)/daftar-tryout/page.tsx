@@ -9,12 +9,12 @@ import { Button } from "~/app/_components/ui/button";
 import { Input } from "~/app/_components/ui/input";
 import { Textarea } from "~/app/_components/ui/textarea";
 import type { FormField, FormValues } from "~/lib/freeTryout";
+import ImageField from "./image-field";
 import { api } from "~/trpc/react";
 
 const STATUS = {
   pending: "Menunggu verifikasi admin. Koin masuk setelah diverifikasi.",
   verified: "Sudah diverifikasi. 1 koin sudah masuk ke akunmu.",
-  rejected: "Pendaftaranmu belum bisa diverifikasi. Hubungi admin lewat Bantuan.",
 };
 
 export default function DaftarTryoutPage() {
@@ -51,7 +51,8 @@ export default function DaftarTryoutPage() {
       </>,
     );
   }
-  if (form.status) {
+  // Yang ditolak melihat form lagi supaya bisa memperbaiki isiannya.
+  if (form.status === "pending" || form.status === "verified") {
     return shell(
       <>
         <h1 className="text-2xl font-extrabold">Kamu sudah terdaftar 🎉</h1>
@@ -71,9 +72,17 @@ export default function DaftarTryoutPage() {
       <div>
         <h1 className="text-2xl font-extrabold sm:text-[28px]">{form.title}</h1>
         <p className="text-nero-soft">
-          Isi data di bawah, lalu kamu akan diarahkan ke grup tryout.
+          Isi data di bawah untuk ikut tryout. Koin masuk setelah admin
+          memverifikasi.
         </p>
       </div>
+      {form.status === "rejected" && (
+        <p className="rounded-2xl bg-[#fdf3df] px-[18px] py-4 text-sm text-[#6f4304]">
+          <b className="block text-[15px]">Pendaftaranmu belum lolos</b>
+          Cek lagi isian dan screenshot-nya, lalu kirim ulang. Kalau masih
+          bingung, hubungi admin lewat Bantuan.
+        </p>
+      )}
       <RegistrationForm
         key={form.id}
         id={form.id}
@@ -98,10 +107,14 @@ function RegistrationForm({
 }) {
   const utils = api.useUtils();
   const [values, setValues] = useState<FormValues>(defaults);
+  const [uploading, setUploading] = useState(0);
   const register = api.freeTryout.register.useMutation({
     onSuccess: ({ groupLink }) => {
       void utils.freeTryout.getForm.invalidate();
-      window.location.href = groupLink;
+      // Kalau grupnya sudah dibuka dari form, tidak perlu diarahkan lagi.
+      if (!fields.some((f) => f.type === "image" && f.link === groupLink)) {
+        window.location.href = groupLink;
+      }
     },
     onError: (error) => toast.error(error.message),
   });
@@ -112,10 +125,15 @@ function RegistrationForm({
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     const missing = fields.find(
-      (f) => f.required && f.type === "checkbox" && !values[f.id]?.length,
+      (f) =>
+        f.required &&
+        (f.type === "checkbox" || f.type === "image") &&
+        !values[f.id]?.length,
     );
     if (missing) {
-      toast.error(`${missing.label}: pilih minimal satu.`);
+      toast.error(
+        `${missing.label}: ${missing.type === "image" ? "upload gambarnya dulu" : "pilih minimal satu"}.`,
+      );
       return;
     }
     // Hanya kirim isian untuk pertanyaan yang ada di form.
@@ -138,6 +156,21 @@ function RegistrationForm({
             {field.required && <span className="text-red-600"> *</span>}
           </>
         );
+
+        if (field.type === "image") {
+          return (
+            <ImageField
+              key={field.id}
+              label={label}
+              link={field.link}
+              value={value as string}
+              onChange={(url) => set(field.id, url)}
+              onUploading={(active) =>
+                setUploading((count) => count + (active ? 1 : -1))
+              }
+            />
+          );
+        }
 
         if (field.type === "radio" || field.type === "checkbox") {
           const chosen = Array.isArray(value) ? value : value ? [value] : [];
@@ -195,11 +228,13 @@ function RegistrationForm({
       <Button
         type="submit"
         className="h-12 w-full"
-        disabled={register.isPending || register.isSuccess}
+        disabled={uploading > 0 || register.isPending || register.isSuccess}
       >
-        {register.isPending || register.isSuccess
-          ? "Mengirim..."
-          : "Daftar dan gabung grup"}
+        {uploading > 0
+          ? "Menunggu upload selesai..."
+          : register.isPending || register.isSuccess
+            ? "Mengirim..."
+            : "Daftar"}
       </Button>
     </form>
   );

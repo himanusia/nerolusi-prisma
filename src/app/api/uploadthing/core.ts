@@ -30,6 +30,22 @@ export const ourFileRouter = {
       // !!! Whatever is returned here is sent to the clientside `onClientUploadComplete` callback
       return { uploadedBy: metadata.userId, url: file.url };
     }),
+  /** Bukti follow dan join grup di form free tryout: hanya JPG atau PNG. */
+  buktiUploader: f(
+    {
+      "image/jpeg": { maxFileSize: "4MB", maxFileCount: 1 },
+      "image/png": { maxFileSize: "4MB", maxFileCount: 1 },
+    },
+    { awaitServerData: false },
+  )
+    .middleware(async () => {
+      const session = await auth();
+      if (!session) throw new UploadThingError("Unauthorized");
+      return { userId: session.user.id };
+    })
+    .onUploadComplete(async ({ file }) => {
+      return { url: file.url };
+    }),
   pdfUploader: f({ pdf: { maxFileSize: "4MB" } })
     .middleware(async () => {
       const session = await auth();

@@ -10,6 +10,7 @@ import { Textarea } from "~/app/_components/ui/textarea";
 import {
   DEFAULT_FIELDS,
   FIELD_TYPES,
+  PROOF_FIELDS,
   hasOptions,
   type FormField,
 } from "~/lib/freeTryout";
@@ -53,6 +54,10 @@ export default function SettingsForm({
     (event?.fields ?? previous?.fields ?? DEFAULT_FIELDS).map(toDraft),
   );
 
+  const missingProofs = PROOF_FIELDS.filter(
+    (proof) => !fields.some((f) => f.id === proof.id),
+  );
+
   const save = api.freeTryout.save.useMutation({
     onSuccess: async ({ id }) => {
       toast.success("Pengaturan disimpan");
@@ -86,6 +91,7 @@ export default function SettingsForm({
         options: hasOptions(f.type)
           ? [...new Set(f.options.split("\n").map((o) => o.trim()))].filter(Boolean)
           : [],
+        link: f.type === "image" ? f.link : undefined,
       })),
     });
   };
@@ -164,6 +170,15 @@ export default function SettingsForm({
                 required
               />
             )}
+            {field.type === "image" && (
+              <Input
+                type="url"
+                aria-label="Link tombol"
+                placeholder="Link akun atau grup yang dibuka siswa (https://...)"
+                value={field.link ?? ""}
+                onChange={(e) => change(index, { link: e.target.value })}
+              />
+            )}
             <div className="flex items-center justify-between gap-2">
               <label className="flex items-center gap-2 text-sm">
                 <input
@@ -216,7 +231,7 @@ export default function SettingsForm({
         </Card>
       ))}
 
-      <div className="flex flex-wrap justify-between gap-2">
+      <div className="flex flex-wrap gap-2">
         <Button
           type="button"
           variant="outline"
@@ -236,7 +251,24 @@ export default function SettingsForm({
           <Plus className="mr-1 h-4 w-4" />
           Tambah pertanyaan
         </Button>
-        <Button type="submit" disabled={save.isPending}>
+        {missingProofs.length > 0 && (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() =>
+              setFields((list) => [
+                ...list,
+                ...missingProofs.map((f) =>
+                  toDraft(f.id === "bukti-join" ? { ...f, link: groupLink } : f),
+                ),
+              ])
+            }
+          >
+            <Plus className="mr-1 h-4 w-4" />
+            Tambah bukti follow & join grup
+          </Button>
+        )}
+        <Button type="submit" className="ml-auto" disabled={save.isPending}>
           {save.isPending ? "Menyimpan..." : "Simpan"}
         </Button>
       </div>

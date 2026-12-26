@@ -22,6 +22,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/app/_components/ui/table";
+import { isUploadedImage } from "~/lib/freeTryout";
 import { api, type RouterOutputs } from "~/trpc/react";
 
 type Row = RouterOutputs["freeTryout"]["registrations"][number];
@@ -46,6 +47,26 @@ const answerOf = (row: Row, id: string) =>
   row.answers.find((a) => a.id === id)?.value ?? "";
 const date = (value: Date | string) =>
   new Date(value).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" });
+
+function AnswerValue({ value }: { value: string }) {
+  if (!isUploadedImage(value)) return <>{value || "-"}</>;
+  return (
+    <a
+      href={value}
+      target="_blank"
+      rel="noopener noreferrer"
+      title="Buka gambar ukuran penuh"
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={value}
+        alt="Bukti"
+        loading="lazy"
+        className="h-24 w-16 rounded-md border object-cover object-top hover:opacity-80"
+      />
+    </a>
+  );
+}
 
 export default function Registrations({
   id,
@@ -109,7 +130,12 @@ export default function Registrations({
         STATUS[row.status].label,
         row.user.name,
         row.user.email,
-        ...columns.map(([key]) => answerOf(row, key)),
+        ...columns.map(([key]) => {
+          const value = answerOf(row, key);
+          return isUploadedImage(value)
+            ? { text: "Lihat gambar", hyperlink: value }
+            : value;
+        }),
       ]);
     }
     sheet.getRow(1).font = { bold: true };
@@ -193,7 +219,9 @@ export default function Registrations({
                     </span>
                   </TableCell>
                   {columns.map(([key]) => (
-                    <TableCell key={key}>{answerOf(row, key) || "-"}</TableCell>
+                    <TableCell key={key}>
+                      <AnswerValue value={answerOf(row, key)} />
+                    </TableCell>
                   ))}
                   <TableCell>
                     <span

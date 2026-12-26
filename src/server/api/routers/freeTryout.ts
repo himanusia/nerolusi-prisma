@@ -98,6 +98,15 @@ export const freeTryoutRouter = createTRPCRouter({
         ],
         skipDuplicates: true,
       });
+      // Yang ditolak boleh mengirim ulang, misalnya karena screenshot salah.
+      await ctx.db.freeTryoutRegistration.updateMany({
+        where: {
+          freeTryoutId: event.id,
+          userId: ctx.session.user.id,
+          status: "rejected",
+        },
+        data: { answers, status: "pending", createdAt: new Date() },
+      });
       return { groupLink: event.groupLink };
     }),
 

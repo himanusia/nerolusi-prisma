@@ -7,6 +7,7 @@ export const FIELD_TYPES = {
   textarea: "Teks panjang",
   radio: "Pilih satu",
   checkbox: "Pilih beberapa",
+  image: "Upload gambar (JPG/PNG)",
 } as const;
 
 export const hasOptions = (type: string) =>
@@ -15,15 +16,48 @@ export const hasOptions = (type: string) =>
 export const fieldSchema = z.object({
   id: z.string().min(1).max(40),
   label: z.string().trim().min(1, "Pertanyaan tidak boleh kosong").max(200),
-  type: z.enum(["text", "email", "tel", "textarea", "radio", "checkbox"]),
+  type: z.enum(["text", "email", "tel", "textarea", "radio", "checkbox", "image"]),
   required: z.boolean(),
   options: z.array(z.string().trim().min(1).max(100)).max(30),
+  /** Tombol di pertanyaan upload, misalnya ke akun yang harus di-follow. */
+  link: z
+    .string()
+    .trim()
+    .max(500)
+    .refine(
+      (v) => !v || (v.startsWith("https://") && URL.canParse(v)),
+      "Link di pertanyaan harus diawali https://",
+    )
+    .optional(),
 });
 
 export type FormField = z.infer<typeof fieldSchema>;
 export type FormValues = Record<string, string | string[]>;
 /** Jawaban disimpan bersama pertanyaannya, jadi tetap utuh walau form diubah. */
 export type Answer = { id: string; label: string; value: string };
+
+/** Gambar hasil upload UploadThing. Alamat lain ditolak. */
+export const isUploadedImage = (value: string) =>
+  /^https:\/\/(utfs\.io|[a-z0-9-]+\.ufs\.sh)\/f\/[\w.%-]+$/i.test(value);
+
+export const PROOF_FIELDS: FormField[] = [
+  {
+    id: "bukti-follow",
+    label: "Bukti sudah follow akun Nerolusi (screenshot)",
+    type: "image",
+    required: true,
+    options: [],
+    link: "",
+  },
+  {
+    id: "bukti-join",
+    label: "Bukti sudah join grup Nerolusi (screenshot)",
+    type: "image",
+    required: true,
+    options: [],
+    link: "",
+  },
+];
 
 export const DEFAULT_FIELDS: FormField[] = [
   { id: "nama", label: "Nama lengkap", type: "text", required: true, options: [] },
@@ -43,6 +77,7 @@ export const DEFAULT_FIELDS: FormField[] = [
       "Belum belajar",
     ],
   },
+  ...PROOF_FIELDS,
 ];
 
 /** Memeriksa isian siswa terhadap susunan form. Dipakai di server. */
@@ -73,6 +108,9 @@ export function readAnswers(fields: FormField[], values: FormValues) {
     }
     if (value && field.type === "tel" && !/^\+?[\d\s-]{8,20}$/.test(value)) {
       return error("isi dengan nomor telepon yang benar.");
+    }
+    if (value && field.type === "image" && !isUploadedImage(value)) {
+      return error("upload ulang gambarnya.");
     }
     answers.push({ id: field.id, label: field.label, value });
   }
