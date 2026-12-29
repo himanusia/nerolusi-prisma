@@ -1,6 +1,11 @@
 import { spawnSync } from "node:child_process";
 
-const FILES = ["prisma/ensure-free-tryout.sql", "prisma/rename-lbi-subject.sql"];
+const FILES = [
+  "prisma/ensure-free-tryout.sql",
+  "prisma/rename-lbi-subject.sql",
+  "prisma/ensure-major-detail.sql",
+  "prisma/set-package-price.sql",
+];
 
 const run = (file) =>
   spawnSync(

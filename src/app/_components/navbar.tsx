@@ -19,7 +19,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { usePathname } from "next/navigation";
 import { HiMenu, HiX } from "react-icons/hi";
-import { HiHome, HiMiniVideoCamera } from "react-icons/hi2";
+import { HiAcademicCap, HiHome, HiMiniVideoCamera } from "react-icons/hi2";
 import { RiPencilFill, RiToolsFill, RiBook2Fill } from "react-icons/ri";
 import { HiUser, HiShoppingCart, HiLogout, HiChevronDown } from "react-icons/hi";
 import { FaWhatsapp } from "react-icons/fa";
@@ -173,6 +173,12 @@ export default function Navbar() {
     //   isActive: (pathname: string) => pathname.startsWith("/modul"),
     // },
     {
+      title: "Cek Peluang PTN",
+      href: "/cek-peluang-ptn",
+      icon: <HiAcademicCap className="h-5 w-5" />,
+      isActive: (pathname: string) => pathname.startsWith("/cek-peluang-ptn"),
+    },
+    {
       title: "Bantuan",
       href: "https://wa.me/6285591402079",
       icon: <FaWhatsapp className="h-5 w-5" />,
@@ -198,7 +204,7 @@ export default function Navbar() {
           />
         </Link>
 
-        <NavigationMenu className="hidden md:block">
+        <NavigationMenu className="hidden lg:block">
           <NavigationMenuList className="flex gap-1">
             {navigationItems.map((item) => (
               <NavigationMenuItem key={item.href}>
@@ -208,7 +214,7 @@ export default function Navbar() {
                 >
                   <div className="flex items-center gap-2 font-semibold">
                     {item.icon}
-                    <span className="text-[15px]">{item.title}</span>
+                    <span className="whitespace-nowrap text-[15px]">{item.title}</span>
                   </div>
                 </NavigationMenuLink>
               </NavigationMenuItem>
@@ -271,7 +277,7 @@ export default function Navbar() {
       </div>
 
       <div className="flex items-center gap-4">
-        <div className="hidden items-center gap-4 md:flex">
+        <div className="hidden items-center gap-4 lg:flex">
           {user ? (
             <div className="relative" ref={profileDropdownRef}>
               {/* <span className="text-sm text-black">{user.name}</span> */}
@@ -286,7 +292,7 @@ export default function Navbar() {
                   isProfileDropdownOpen && "bg-nero-tint",
                 )}
               >
-                <span className="hidden max-w-[160px] truncate lg:inline">
+                <span className="hidden max-w-[160px] truncate xl:inline">
                   {user.name}
                 </span>
                 <Avatar className="h-[38px] w-[38px] border-2 border-nero-tint2">
@@ -395,7 +401,7 @@ export default function Navbar() {
         </div>
 
         {/* Mobile Menu Button */}
-        <div className="md:hidden">
+        <div className="lg:hidden">
           <Button
             variant="ghost"
             size="sm"
@@ -411,10 +417,10 @@ export default function Navbar() {
         <>
           <div
             onClick={closeMobileMenu}
-            className="fixed inset-0 z-40 md:hidden"
+            className="fixed inset-0 z-40 lg:hidden"
           />
           <div
-            className="nero-pop absolute left-0 right-0 top-[68px] z-50 border-b border-nero-line bg-white shadow-lg md:hidden"
+            className="nero-pop absolute left-0 right-0 top-[68px] z-50 border-b border-nero-line bg-white shadow-lg lg:hidden"
             ref={mobileMenuRef}
           >
             <div className="p-4">

@@ -17,6 +17,7 @@ import {
   parseJurusanWorkbook,
   type ParsedJurusan,
 } from "~/lib/jurusanExcel";
+import type { MajorDetail } from "~/lib/jurusanDetail";
 import { api, type RouterOutputs } from "~/trpc/react";
 
 type Preview = ParsedJurusan & {
@@ -42,8 +43,15 @@ export default function ExcelActions({
   const importRows = api.major.importRows.useMutation();
 
   const handleDownload = async () => {
-    const workbook = await newWorkbook();
-    fillJurusanWorkbook(workbook, universities ?? []);
+    const [workbook, details] = await Promise.all([
+      newWorkbook(),
+      utils.major.details.fetch(),
+    ]);
+    fillJurusanWorkbook(
+      workbook,
+      universities ?? [],
+      new Map(details.map((d) => [d.majorId, d.data as MajorDetail])),
+    );
     const url = URL.createObjectURL(
       new Blob([await workbook.xlsx.writeBuffer()], {
         type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -51,7 +59,7 @@ export default function ExcelActions({
     );
     const link = document.createElement("a");
     link.href = url;
-    link.download = "jurusan-impian.xlsx";
+    link.download = "data-jurusan.xlsx";
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -96,6 +104,7 @@ export default function ExcelActions({
       setPreview(null);
       void utils.major.list.invalidate();
       void utils.user.invalidate();
+      void utils.analysis.invalidate();
     } catch (error) {
       toast.error(
         `Import gagal: ${error instanceof Error ? error.message : "coba lagi"}`,
@@ -105,7 +114,7 @@ export default function ExcelActions({
 
   const summary = preview?.summary;
   const nothing =
-    !!summary && !summary.universities && !summary.majors && !summary.updated;
+    !!summary && !summary.universities && !summary.majors && !summary.updated && !summary.details;
 
   return (
     <div className="flex flex-wrap gap-2">
@@ -153,12 +162,13 @@ export default function ExcelActions({
               <li>{summary?.universities} universitas baru</li>
               <li>{summary?.majors} jurusan baru</li>
               <li>{summary?.updated} passing grade diubah</li>
+              <li>{summary?.details} data Cek Peluang PTN ditambah atau diubah</li>
               <li>Tidak ada data yang dihapus</li>
             </ul>
           )}
           {!!preview?.errors.length && (
             <div className="rounded-xl bg-[#fdf3df] p-3 text-sm text-[#6f4304]">
-              <b>{preview.errors.length} baris/sheet dilewati:</b>
+              <b>{preview.errors.length} hal perlu dicek:</b>
               <ul className="mt-1 max-h-32 overflow-y-auto">
                 {preview.errors.slice(0, 50).map((message) => (
                   <li key={message}>{message}</li>

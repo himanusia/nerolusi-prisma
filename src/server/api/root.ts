@@ -11,6 +11,7 @@ import { modulRouter } from "./routers/modul";
 import { paymentRouter } from "./routers/payment";
 import { eventRouter } from "./routers/event";
 import { majorRouter } from "./routers/major";
+import { analysisRouter } from "./routers/analysis";
 import { freeTryoutRouter } from "./routers/freeTryout";
 
 /**
@@ -31,6 +32,7 @@ export const appRouter = createTRPCRouter({
   payment: paymentRouter,
   event: eventRouter,
   major: majorRouter,
+  analysis: analysisRouter,
   freeTryout: freeTryoutRouter,
 });
 

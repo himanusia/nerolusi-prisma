@@ -60,6 +60,14 @@ model Major {
   passingGrade    Int?
   university      University        @relation(fields: [universityId], references: [id], onDelete: Cascade)
   UserMajorChoice UserMajorChoice[]
+  detail          MajorDetail?
+}
+
+// Data halaman Cek Peluang PTN. Bentuk `data` ada di src/lib/jurusanDetail.ts
+model MajorDetail {
+  majorId Int   @id
+  data    Json
+  major   Major @relation(fields: [majorId], references: [id], onDelete: Cascade)
 }
 
 model Event {

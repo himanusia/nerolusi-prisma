@@ -5,7 +5,7 @@ import { useSession } from "next-auth/react";
 import { Button } from "~/app/_components/ui/button";
 
 import TokenCard from "~/app/_components/token-card";
-import { TbTargetArrow, TbBook, TbCoins } from "react-icons/tb";
+import { TbTargetArrow, TbCoins } from "react-icons/tb";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { api } from "~/trpc/react";
@@ -19,7 +19,7 @@ export default function BeliPaketPage() {
   // const router = useRouter();
   const [showPurchaseDialog, setShowPurchaseDialog] = useState(false);
   const [selectedPackage, setSelectedPackage] = useState<{
-    title: "Paket TKA" | "Paket UTBK";
+    title: string;
     price: number;
   } | null>(null);
   const [isRedirecting, setIsRedirecting] = useState(false);
@@ -42,7 +42,7 @@ export default function BeliPaketPage() {
   });
 
   const handleBuyPackage = (
-    packageTitle: "Paket TKA" | "Paket UTBK",
+    packageTitle: string,
     price: number,
   ) => {
     setSelectedPackage({ title: packageTitle, price });
@@ -56,11 +56,10 @@ export default function BeliPaketPage() {
     setIsRedirecting(true);
 
     const idempotencyKey = crypto.randomUUID();
-    const type = selectedPackage?.title === "Paket TKA" ? "tka" : "utbk";
 
     createPayment.mutate({
       idempotencyKey,
-      type,
+      type: "utbk",
       userId: session?.user.id,
       amount: selectedPackage.price,
     });
@@ -97,11 +96,11 @@ export default function BeliPaketPage() {
       {/* <TokenCard tokenAmount={userTokens} /> */}
 
       {/* Package Cards */}
-      <div className="grid items-stretch gap-5 md:grid-cols-3">
+      <div className="grid items-stretch gap-5 md:grid-cols-2">
         {/* UTBK Package */}
         <PackageCard
           title="Paket UTBK"
-          description="Persiapan lengkap untuk UTBK SNBT 2026"
+          description="Persiapan lengkap untuk UTBK SNBT 2027"
           price={`Rp${pricingData.utbkPrice.toLocaleString("id-ID")},00`}
           features={[
             "10+ Try Out UTBK terlengkap",
@@ -109,29 +108,12 @@ export default function BeliPaketPage() {
             "Analisis skor dan ranking",
             "Latihan soal unlimited",
             "Video pembahasan materi",
+            "Cek Peluang PTN dan nilai rapor",
           ]}
           icon={<TbTargetArrow className="size-[26px]" />}
           // href={"/"}
           onClick={() => handleBuyPackage("Paket UTBK", pricingData.utbkPrice)}
           disabled={isRedirecting}
-        />
-
-        {/* TKA Package */}
-        <PackageCard
-          title="Paket TKA"
-          description="Tes Kemampuan Akademik untuk berbagai jurusan"
-          price={`Rp${pricingData.tkaPrice.toLocaleString("id-ID")},00`}
-          features={[
-            "Try Out TKA Saintek & Soshum",
-            "Materi lengkap per mata pelajaran",
-            "Bank soal dengan berbagai pertanyaan",
-            "Progress tracking detail",
-            "Video pembelajaran",
-          ]}
-          icon={<TbBook className="size-[26px]" />}
-          // href={"https://bit.ly/Nerolusi-INTI-TKA2025"}
-          disabled={isRedirecting}
-          onClick={() => handleBuyPackage("Paket TKA", pricingData.tkaPrice)}
         />
 
         <TokenCard tokenAmount={session.user.token ?? 0} isMini={false} />
