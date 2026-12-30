@@ -141,7 +141,6 @@ export default function Navbar() {
     };
   }, [isMobileMenuOpen, isProfileDropdownOpen]);
 
-  const enrolled = !!user?.enrolledUtbk;
   const isLanding = pathname === "/" && user?.role !== "admin";
   // Murid (enroll UTBK atau TKA) tidak lagi ditawari paket.
   const isStudent = !!user?.enrolledUtbk || !!user?.enrolledTka;
@@ -228,13 +227,13 @@ export default function Navbar() {
           ...sections,
           elearning,
         ]
-      : [...(enrolled ? [] : [home]), elearning, ...appItems]),
+      : [home, elearning, ...appItems]),
     ...common,
   ];
 
   return (
-    <div className="sticky left-0 top-0 z-50 flex h-[68px] w-full items-center justify-between border-b border-nero-line bg-white px-5 sm:px-8 lg:px-5 xl:px-8 2xl:px-[max(2rem,calc((100vw-1200px)/2+2rem))]">
-      <div className="flex items-center gap-10 lg:gap-2 2xl:gap-8">
+    <div className="sticky left-0 top-0 z-50 flex h-[68px] w-full items-center justify-between border-b border-nero-line bg-white px-5 sm:px-8 lg:px-5 xl:px-8 2xl:px-[max(2rem,calc((100vw-1360px)/2+2rem))]">
+      <div className="flex items-center gap-10 lg:gap-2 2xl:gap-5">
         <Link
           href={"/"}
           aria-label="Nerolusi, ke beranda"
@@ -251,7 +250,7 @@ export default function Navbar() {
         </Link>
 
         <NavDesktop
-          home={enrolled ? undefined : home}
+          home={home}
           landing={sections}
           elearning={elearning}
           learn={appItems}
@@ -285,7 +284,7 @@ export default function Navbar() {
                   isProfileDropdownOpen && "bg-nero-tint",
                 )}
               >
-                <span className="hidden max-w-[160px] truncate 2xl:inline">
+                <span className="hidden max-w-[120px] truncate 2xl:inline">
                   {user.name}
                 </span>
                 <Avatar className="h-[38px] w-[38px] border-2 border-nero-tint2">

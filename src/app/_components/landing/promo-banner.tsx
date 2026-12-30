@@ -1,12 +1,22 @@
 "use client";
 
-import Image from "next/image";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { cn } from "~/lib/utils";
-import { WA_LINK } from "./promo";
+import "./banner.css";
+import { ALUMNI, WA_LINK } from "./promo";
 import { useCarousel } from "./use-carousel";
 import { useTryoutLink } from "./use-tryout-link";
+
+const FX = "1 + 7 ÷ 2 × 5 9 = 3 + 4 8".split(" ");
+
+// Gambar hiasan berukuran tetap, jadi cukup <img> biasa.
+/* eslint-disable @next/next/no-img-element */
+const img = (className: string, src: string) => (
+  <img className={className} src={src} alt="" />
+);
 
 /** Banner promosi di E-Learning. Tidak tampil untuk siswa yang sudah enroll (UTBK/TKA) dan admin. */
 export default function PromoBanner() {
@@ -19,17 +29,54 @@ export default function PromoBanner() {
     !!user?.enrolledUtbk ||
     !!user?.enrolledTka ||
     user?.role === "admin";
-  const slides = [
+
+  const slides: {
+    id: string;
+    href: string;
+    external: boolean;
+    label: string;
+    art: ReactNode;
+  }[] = [
     {
       id: "gotbk",
       href: WA_LINK,
       external: true,
-      bg: "bg-[#5c1a22]",
-      title: "Re-opening GO-TBK 2027",
-      price: true,
-      text: "65x pertemuan online · 7x try out · Hingga 1 Januari",
-      cta: "Tanya-tanya via WhatsApp",
-      image: "/banner/poster-gotbk.jpg",
+      label: "Re-opening GO-TBK 2027, Rp329.000. Tanya-tanya via WhatsApp",
+      art: (
+        <>
+          <span className="bn-rays" />
+          <span className="bn-shade" />
+          <span className="bn-copy">
+            <span className="bn-h">
+              RE-OPENING <em>GO-TBK 2027</em>
+            </span>
+            <span className="bn-price">
+              <b>Rp329.000</b>
+              <s>Rp650.000</s>
+            </span>
+            <span className="bn-p">65x pertemuan online · 7x try out · Hingga 1 Januari</span>
+            <span className="bn-btn">Tanya-tanya via WhatsApp →</span>
+          </span>
+          <span className="bn-alumni">
+            <span className="bn-say one">
+              “alhamdulillah keterima pilihan pertama” <i>Khaylila</i>
+            </span>
+            <span className="bn-cards">
+              {ALUMNI.map(([file, name, campus]) => (
+                <span key={file} className="bn-card">
+                  <img src={`/banner/${file}.jpg`} alt="" />
+                  <b>{campus}</b>
+                  {name}
+                </span>
+              ))}
+            </span>
+            <span className="bn-say two">
+              “Alhamdulillah Kak Lulus” <i>Rizky</i>
+            </span>
+          </span>
+          {img("bn-poster", "/banner/poster-gotbk.jpg")}
+        </>
+      ),
     },
     ...(!tryout.closed
       ? [
@@ -37,12 +84,23 @@ export default function PromoBanner() {
             id: "tryout",
             href: tryout.href,
             external: tryout.external,
-            bg: "bg-[linear-gradient(115deg,#7c1010,#c92424)]",
-            title: "Free Tryout #1 UTBK SNBT 2027",
-            price: false,
-            text: "Pengerjaan 28 Des – 1 Jan · Gratis",
-            cta: "Daftar Gratis",
-            image: "/banner/poster-tryout.jpg",
+            label: "Free Tryout #1 UTBK SNBT 2027. Daftar gratis",
+            art: (
+              <>
+                <span className="bn-green" />
+                <span className="bn-arc" />
+                <span className="bn-copy">
+                  <span className="bn-h">
+                    FREE TRYOUT <em>#1</em>
+                    <br />
+                    UTBK SNBT 2027
+                  </span>
+                  <span className="bn-p">Pengerjaan 28 Des – 1 Jan · Gratis</span>
+                  <span className="bn-btn">Daftar Gratis →</span>
+                </span>
+                {img("bn-poster", "/banner/poster-tryout.jpg")}
+              </>
+            ),
           },
         ]
       : []),
@@ -50,19 +108,56 @@ export default function PromoBanner() {
       id: "dasar",
       href: "/#paket",
       external: false,
-      bg: "bg-[linear-gradient(115deg,#0f3725,#2b7f57)]",
-      title: "Belajar Dasar UTBK terarah, masuk kampus impian",
-      price: false,
-      text: "Bahkan kalo kamu mulai dari 0.",
-      cta: "Lihat Paket!",
-      image: "/landing/anak-SMA.png",
+      label: "Belajar Dasar UTBK terarah. Lihat paket",
+      art: (
+        <>
+          <span className="bn-ring" />
+          <span className="bn-fx">
+            {FX.map((sign, i) => (
+              <i key={i} className={`fx${i + 1}`}>
+                {sign}
+              </i>
+            ))}
+          </span>
+          <span className="bn-copy">
+            <span className="bn-h">
+              Belajar Dasar UTBK terarah, Masuk kampus <br />
+              impian &amp; bikin orang tua bangga...
+            </span>
+            <span className="bn-p">Bahkan kalo kamu mulai dari 0.</span>
+            <span className="bn-btn">Lihat Paket! →</span>
+          </span>
+          {img("bn-kids", "/landing/anak-SMA.png")}
+        </>
+      ),
     },
   ];
+
   const { track, index, go, onScroll, holdProps } = useCarousel(
     hidden ? 0 : slides.length,
   );
 
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    const observer = new ResizeObserver(() => setWidth(el.clientWidth));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hidden, track]);
+
   if (hidden) return null;
+
+  // Di HP desainnya disusun ke bawah, bukan sekadar diperkecil.
+  const narrow = width > 0 && width < 640;
+  const base = narrow ? 335 : 1136;
+  const height = narrow ? 440 : 240;
+  const scale = !width ? 1 : narrow ? Math.min(width / base, 1.25) : width / base;
+  const size = {
+    "--k": scale,
+    "--x": width ? `${(width - base * scale) / 2}px` : "0px",
+    "--h": `${Math.round(height * scale)}px`,
+  } as CSSProperties;
 
   return (
     <section
@@ -70,7 +165,8 @@ export default function PromoBanner() {
       data-guest-allow
       aria-roledescription="carousel"
       aria-label="Informasi dan promo"
-      className="mb-8"
+      className={cn("promo mb-8", narrow && "narrow")}
+      style={size}
     >
       <div
         ref={track}
@@ -81,43 +177,22 @@ export default function PromoBanner() {
           <Link
             key={slide.id}
             href={slide.href}
+            aria-label={slide.label}
             {...(slide.external && { target: "_blank", rel: "noopener noreferrer" })}
-            className={cn(
-              "flex min-h-[200px] flex-[0_0_100%] snap-start items-center justify-between gap-4 overflow-hidden px-5 py-5 text-white sm:px-10",
-              slide.bg,
-            )}
+            className={`slide ad ad-${slide.id}`}
           >
-            <span className="flex min-w-0 flex-col items-start gap-1.5">
-              <b className="text-lg font-extrabold leading-tight sm:text-3xl">
-                {slide.title}
-              </b>
-              {slide.price && (
-                <span className="flex flex-wrap items-baseline gap-x-3">
-                  <b className="text-2xl font-extrabold sm:text-4xl">Rp329.000</b>
-                  <s className="text-sm text-white/65">Rp650.000</s>
-                </span>
-              )}
-              <span className="text-xs font-semibold text-white/85 sm:text-sm">
-                {slide.text}
-              </span>
-              <span className="mt-1.5 rounded-xl bg-[#ffd83d] px-4 py-2 text-xs font-bold text-[#2a1a02] sm:text-sm">
-                {slide.cta} →
-              </span>
+            <span className="bn" aria-hidden="true">
+              {slide.art}
             </span>
-            <Image
-              src={slide.image}
-              alt=""
-              width={300}
-              height={375}
-              sizes="160px"
-              className={cn(
-                "h-auto w-[90px] shrink-0 sm:w-[140px]",
-                slide.id !== "dasar" && "rotate-[4deg] rounded-xl border-4 border-white",
-              )}
-            />
           </Link>
         ))}
       </div>
+      <button type="button" aria-label="Banner sebelumnya" className="promo-nav prev" onClick={() => go(index - 1)}>
+        <ChevronLeft className="size-[18px]" />
+      </button>
+      <button type="button" aria-label="Banner berikutnya" className="promo-nav next" onClick={() => go(index + 1)}>
+        <ChevronRight className="size-[18px]" />
+      </button>
       <div className="mt-2 flex justify-center">
         {slides.map((slide, i) => (
           <button

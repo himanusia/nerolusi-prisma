@@ -20,8 +20,8 @@ const ORGANIZATION = {
 };
 
 /**
- * "/": landing page. Admin melihat dashboard, siswa yang sudah enroll UTBK
- * langsung ke E-Learning.
+ * "/": landing page. Admin melihat dashboard. Sehabis login, siswa dibawa ke
+ * E-Learning, tapi setelahnya tetap bisa membuka halaman ini.
  */
 export default async function RootPage({
   searchParams,
@@ -31,10 +31,12 @@ export default async function RootPage({
   const session = await auth();
   const user = session?.user;
   const isAdmin = user?.role === "admin";
-  // Selesai login, siswa dibawa ke E-Learning seperti sebelumnya.
   const fromLogin = (await searchParams).dari === "login";
 
-  if (user && !isAdmin && (user.enrolledUtbk || fromLogin)) redirect("/utbk");
+  if (user && !isAdmin && fromLogin) {
+    // Yang hanya ikut TKA masuk ke E-Learning TKA.
+    redirect(user.enrolledTka && !user.enrolledUtbk ? "/tka" : "/utbk");
+  }
 
   return isAdmin ? (
     <div className="mx-auto max-w-[1200px] px-5 pb-16 pt-6 sm:px-8 sm:pt-10">

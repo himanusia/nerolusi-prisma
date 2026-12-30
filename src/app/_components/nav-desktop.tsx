@@ -86,8 +86,7 @@ export default function NavDesktop({
   rest,
   isLanding,
 }: {
-  /** Kosong untuk siswa yang sudah enroll UTBK. */
-  home?: NavItem;
+  home: NavItem;
   landing: NavItem[];
   elearning: NavItem;
   learn: NavItem[];
@@ -109,17 +108,15 @@ export default function NavDesktop({
 
   return (
     <nav aria-label="Menu utama" className="hidden items-center gap-1 lg:flex">
-      {home && (
-        <div className="nav-grp" data-open={isLanding}>
-          <NavLink item={home} active={!section && home.isActive(pathname)}>
-            {home.icon}
-            <span className="nav-lbl">
-              <span>{home.title}</span>
-            </span>
-          </NavLink>
-          {fold(landing, (item) => item.href === `/#${section}`)}
-        </div>
-      )}
+      <div className="nav-grp" data-open={isLanding}>
+        <NavLink item={home} active={!section && home.isActive(pathname)}>
+          {home.icon}
+          <span className="nav-lbl">
+            <span>{home.title}</span>
+          </span>
+        </NavLink>
+        {fold(landing, (item) => item.href === `/#${section}`)}
+      </div>
       <div className="nav-grp" data-open={!isLanding}>
         <NavLink item={elearning} active={elearning.isActive(pathname)} />
         {fold(learn, (item) => item.isActive(pathname))}
