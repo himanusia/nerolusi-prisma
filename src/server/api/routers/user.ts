@@ -5,6 +5,7 @@ import {
   createTRPCRouter,
   userProcedure,
 } from "~/server/api/trpc";
+import { getActivities } from "~/server/userActivity";
 
 /** Koin otomatis saat admin mencentang Enrolled UTBK atau TKA. */
 const ENROLL_COINS = 50;
@@ -37,6 +38,37 @@ export const userRouter = createTRPCRouter({
       },
     });
     return users ?? null;
+  }),
+
+  /** Riwayat tryout (UTBK dan TKA) satu murid, untuk admin. */
+  getActivity: adminProcedure
+    .input(z.object({ userId: z.string() }))
+    .query(async ({ ctx, input }) => {
+      const activities = await getActivities(ctx.db, [input.userId]);
+      return activities[input.userId] ?? [];
+    }),
+
+  /** Sama untuk banyak user sekaligus (ekspor). Mutation supaya daftar ID tidak lewat URL. */
+  exportActivities: adminProcedure
+    .input(z.object({ userIds: z.array(z.string()) }))
+    .mutation(({ ctx, input }) => getActivities(ctx.db, input.userIds)),
+
+  /** Jumlah paket tryout yang pernah dikerjakan tiap user. */
+  getTryoutCounts: adminProcedure.query(async ({ ctx }) => {
+    const packages = await ctx.db.package.findMany({
+      where: { type: "tryout" },
+      select: {
+        subtests: { select: { quizSession: { select: { userId: true } } } },
+      },
+    });
+    const counts: Record<string, number> = {};
+    for (const pkg of packages) {
+      const userIds = pkg.subtests.flatMap((t) =>
+        t.quizSession.map((q) => q.userId),
+      );
+      for (const id of new Set(userIds)) counts[id] = (counts[id] ?? 0) + 1;
+    }
+    return counts;
   }),
 
   updateRole: adminProcedure
