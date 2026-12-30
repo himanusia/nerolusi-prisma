@@ -280,6 +280,11 @@ export default function SubjectMateriPage() {
 
       {/* Material Sections */}
       <div className="flex flex-1 flex-col gap-3">
+        {sections.length === 0 && (
+          <p className="rounded-2xl border border-nero-line bg-white p-10 text-center text-nero-soft">
+            Konten sedang dikerjakan. Video materi ini segera hadir.
+          </p>
+        )}
         {sections.map((section) => (
           <div
             key={section.id}

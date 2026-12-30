@@ -30,6 +30,14 @@ export default function DaftarRekaman({ mode }: DaftarRekamanProps) {
     );
   }
 
+  if (videos.length === 0) {
+    return (
+      <p className="rounded-2xl border border-nero-line bg-white p-10 text-center text-nero-soft">
+        Konten sedang dikerjakan. Rekaman kelas segera hadir.
+      </p>
+    );
+  }
+
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {videos.map((item) => (

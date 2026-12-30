@@ -105,7 +105,7 @@ export default function PageContent() {
   if (!subjectData || modulesData?.length === 0) {
     return (
       <div className="flex h-[60vh] flex-col items-center justify-center rounded-2xl border border-nero-line bg-white p-6 text-nero-soft">
-        Belum ada modul untuk subjek ini.
+        Konten sedang dikerjakan. Modul untuk subjek ini segera hadir.
       </div>
     );
   }
