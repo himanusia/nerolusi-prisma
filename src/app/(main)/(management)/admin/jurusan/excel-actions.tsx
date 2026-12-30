@@ -31,6 +31,27 @@ const newWorkbook = async () => {
   return new ExcelJS.Workbook();
 };
 
+/**
+ * Server menolak kiriman di atas 4,5 MB, jadi baris dikirim bertahap.
+ * Satu universitas tidak dipecah, supaya hitungannya tidak dobel.
+ */
+function toBatches(rows: ParsedJurusan["rows"], size = 500) {
+  const groups = new Map<string, ParsedJurusan["rows"]>();
+  for (const row of rows) {
+    const campus = row.university.replace(/\s+/g, " ").trim().toLowerCase();
+    const group = groups.get(campus);
+    if (group) group.push(row);
+    else groups.set(campus, [row]);
+  }
+  const batches: ParsedJurusan["rows"][] = [[]];
+  for (const group of groups.values()) {
+    const last = batches[batches.length - 1]!;
+    if (last.length && last.length + group.length > size) batches.push(group);
+    else last.push(...group);
+  }
+  return batches;
+}
+
 export default function ExcelActions({
   universities,
 }: {
@@ -41,6 +62,18 @@ export default function ExcelActions({
   const [preview, setPreview] = useState<Preview | null>(null);
   const [reading, setReading] = useState(false);
   const importRows = api.major.importRows.useMutation();
+
+  const sendRows = async (rows: ParsedJurusan["rows"], dryRun: boolean) => {
+    const total = { universities: 0, majors: 0, updated: 0, details: 0 };
+    for (const batch of toBatches(rows)) {
+      const result = await importRows.mutateAsync({ rows: batch, dryRun });
+      total.universities += result.universities;
+      total.majors += result.majors;
+      total.updated += result.updated;
+      total.details += result.details;
+    }
+    return total;
+  };
 
   const handleDownload = async () => {
     const [workbook, details] = await Promise.all([
@@ -82,10 +115,7 @@ export default function ExcelActions({
         );
         return;
       }
-      const summary = await importRows.mutateAsync({
-        rows: parsed.rows,
-        dryRun: true,
-      });
+      const summary = await sendRows(parsed.rows, true);
       setPreview({ ...parsed, fileName: file.name, summary });
     } catch (error) {
       toast.error(
@@ -99,7 +129,7 @@ export default function ExcelActions({
   const handleSave = async () => {
     if (!preview) return;
     try {
-      await importRows.mutateAsync({ rows: preview.rows, dryRun: false });
+      await sendRows(preview.rows, false);
       toast.success("Import berhasil");
       setPreview(null);
       void utils.major.list.invalidate();
