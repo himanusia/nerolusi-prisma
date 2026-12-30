@@ -29,6 +29,9 @@ const GUEST_PAGES = new Set([
   "/video/tka/umum",
 ]);
 
+/** Halaman yang bebas dipakai guest; isinya mengunci sendiri yang perlu login. */
+const OPEN_PAGES = new Set(["/cek-peluang-ptn"]);
+
 const CLICKABLE =
   'a, button, input, select, textarea, label, [role="button"], .cursor-pointer';
 
@@ -46,7 +49,7 @@ export default function GuestGate({
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
-  if (!isGuest) return <>{children}</>;
+  if (!isGuest || OPEN_PAGES.has(pathname)) return <>{children}</>;
 
   const block = (event: MouseEvent | KeyboardEvent) => {
     const target = event.target as Element;

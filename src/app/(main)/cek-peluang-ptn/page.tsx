@@ -21,10 +21,11 @@ import {
 } from "~/app/_components/ui/popover";
 import ErrorPage from "~/app/error";
 import LoadingPage from "~/app/loading";
-import type { Jalur } from "~/lib/jurusanDetail";
+import type { Jalur, MajorDetail } from "~/lib/jurusanDetail";
 import { cn } from "~/lib/utils";
 import { api } from "~/trpc/react";
 import CompareTable from "./compare-table";
+import LockedAnalysis from "./locked-analysis";
 import PathView, { type AnalysisMajor } from "./path-view";
 import SaveChoice from "./save-choice";
 
@@ -108,8 +109,17 @@ function MajorHeader({
   major,
   onCompare,
 }: {
-  major: AnalysisMajor;
-  onCompare: () => void;
+  major: {
+    id: number;
+    name: string;
+    university: string;
+    detail: Pick<
+      MajorDetail,
+      "jenjang" | "rumpun" | "deskripsi" | "matkul" | "prospek"
+    >;
+  };
+  /** Tidak diisi untuk yang belum login: tombol simpan dan banding disembunyikan. */
+  onCompare?: () => void;
 }) {
   const { detail } = major;
   const facts = [
@@ -117,7 +127,12 @@ function MajorHeader({
     ["Prospek kerja", detail.prospek],
   ] as const;
   return (
-    <section className="grid gap-6 rounded-2xl border border-nero-line bg-white p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-8">
+    <section
+      className={cn(
+        "grid gap-6 rounded-2xl border border-nero-line bg-white p-5 sm:p-6 lg:gap-8",
+        onCompare && "lg:grid-cols-[minmax(0,1fr)_280px]",
+      )}
+    >
       <div>
         <h2 className="text-2xl font-extrabold leading-tight sm:text-[26px]">
           {major.name}
@@ -143,20 +158,23 @@ function MajorHeader({
           ))}
         </dl>
       </div>
-      <div className="flex flex-col gap-2 self-start">
-        <SaveChoice majorId={major.id} />
-        <Button variant="outline" className="h-11" onClick={onCompare}>
-          <Plus className="mr-2 size-4" />
-          Bandingkan
-        </Button>
-      </div>
+      {onCompare && (
+        <div className="flex flex-col gap-2 self-start">
+          <SaveChoice majorId={major.id} />
+          <Button variant="outline" className="h-11" onClick={onCompare}>
+            <Plus className="mr-2 size-4" />
+            Bandingkan
+          </Button>
+        </div>
+      )}
     </section>
   );
 }
 
 function CekPeluang() {
   const router = useRouter();
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
+  const isGuest = status === "unauthenticated";
   const idParam = Number(useSearchParams().get("id"));
   const majorId = Number.isInteger(idParam) && idParam > 0 ? idParam : null;
 
@@ -182,16 +200,18 @@ function CekPeluang() {
     localStorage.setItem(COMPARE_KEY, JSON.stringify(ids));
   };
 
-  const options = api.analysis.options.useQuery(undefined, {
-    enabled: !!session,
-  });
+  const options = api.analysis.options.useQuery();
+  const info = api.analysis.info.useQuery(
+    { id: majorId ?? 0 },
+    { enabled: isGuest && !!majorId },
+  );
   const result = api.analysis.get.useQuery(
     { ids: [majorId ?? 0] },
     { enabled: !!session && !!majorId },
   );
   const major = result.data?.[0] as AnalysisMajor | undefined;
 
-  if (options.isError || result.isError) return <ErrorPage />;
+  if (options.isError || result.isError || info.isError) return <ErrorPage />;
   if (!options.data) return <LoadingPage />;
 
   const universities = options.data;
@@ -260,7 +280,13 @@ function CekPeluang() {
         )}
       </section>
 
-      {selected && result.isLoading && <LoadingPage />}
+      {selected && (result.isLoading || info.isLoading) && <LoadingPage />}
+      {selected && isGuest && info.data && (
+        <>
+          <MajorHeader major={info.data} />
+          <LockedAnalysis majorId={info.data.id} />
+        </>
+      )}
       {selected && major && (
         <>
           <MajorHeader major={major} onCompare={addToCompare} />

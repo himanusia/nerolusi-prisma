@@ -3,13 +3,10 @@
 import Link from "next/link";
 import Image from "next/image";
 import {
-  NavigationMenu,
-  NavigationMenuContent,
-  NavigationMenuItem,
   NavigationMenuLink,
-  NavigationMenuList,
-  NavigationMenuTrigger,
 } from "./ui/navigation-menu";
+import NavDesktop from "./nav-desktop";
+import AccountStatus from "./account-status";
 import { Button } from "./ui/button";
 import { cn } from "~/lib/utils";
 import { useSession, signOut } from "next-auth/react";
@@ -19,7 +16,13 @@ import React, { useEffect, useRef, useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { usePathname } from "next/navigation";
 import { HiMenu, HiX } from "react-icons/hi";
-import { HiAcademicCap, HiHome, HiMiniVideoCamera } from "react-icons/hi2";
+import {
+  HiAcademicCap,
+  HiBookOpen,
+  HiHome,
+  HiMiniVideoCamera,
+  HiSparkles,
+} from "react-icons/hi2";
 import { RiPencilFill, RiToolsFill, RiBook2Fill } from "react-icons/ri";
 import { HiUser, HiShoppingCart, HiLogout, HiChevronDown } from "react-icons/hi";
 import { FaWhatsapp } from "react-icons/fa";
@@ -138,16 +141,37 @@ export default function Navbar() {
     };
   }, [isMobileMenuOpen, isProfileDropdownOpen]);
 
-  const navigationItems = [
-    {
-      title: "Home",
-      href: `/${mode}`,
-      icon: <HiHome className="h-5 w-5" />,
-      isActive: (pathname: string) =>
-        pathname === "/" ||
-        pathname.startsWith("/tka") ||
-        pathname.startsWith("/utbk"),
-    },
+  const enrolled = !!user?.enrolledUtbk;
+  const isLanding = pathname === "/" && user?.role !== "admin";
+  // Ajakan bergabung hanya untuk yang belum enroll.
+  const showJoin =
+    session.status !== "loading" &&
+    !enrolled &&
+    user?.role !== "admin" &&
+    user?.role !== "teacher";
+
+  const home = {
+    title: "Home",
+    href: "/",
+    icon: <HiHome className="h-5 w-5" />,
+    isActive: (pathname: string) => pathname === "/",
+  };
+  const elearning = {
+    title: "E-Learning",
+    highlight: true,
+    href: `/${mode}`,
+    icon: <HiBookOpen className="h-5 w-5" />,
+    isActive: (pathname: string) =>
+      pathname.startsWith("/tka") || pathname.startsWith("/utbk"),
+  };
+  const section = (title: string, id: string, icon: React.ReactNode) => ({
+    title,
+    href: `/#${id}`,
+    icon,
+    isActive: () => false,
+  });
+
+  const appItems = [
     {
       title: "Tryout",
       href: `/tryout/${mode}`,
@@ -172,6 +196,9 @@ export default function Navbar() {
     //   icon: <RiBook2Fill className="h-5 w-5" />,
     //   isActive: (pathname: string) => pathname.startsWith("/modul"),
     // },
+  ];
+
+  const common = [
     {
       title: "Cek Peluang PTN",
       href: "/cek-peluang-ptn",
@@ -186,13 +213,30 @@ export default function Navbar() {
     },
   ];
 
+  const sections = [
+    section("Layanan", "layanan", <HiSparkles className="h-5 w-5" />),
+    section("Testimoni", "testimoni", <HiUser className="h-5 w-5" />),
+  ];
+
+  // Daftar datar untuk menu HP.
+  const navigationItems = [
+    ...(isLanding
+      ? [
+          home,
+          ...sections,
+          elearning,
+        ]
+      : [...(enrolled ? [] : [home]), elearning, ...appItems]),
+    ...common,
+  ];
+
   return (
-    <div className="sticky left-0 top-0 z-50 flex h-[68px] w-full items-center justify-between border-b border-nero-line bg-white px-5 sm:px-8 lg:px-[max(2rem,calc((100vw-1200px)/2+2rem))]">
-      <div className="flex items-center gap-10">
+    <div className="sticky left-0 top-0 z-50 flex h-[68px] w-full items-center justify-between border-b border-nero-line bg-white px-5 sm:px-8 lg:px-5 xl:px-8 2xl:px-[max(2rem,calc((100vw-1200px)/2+2rem))]">
+      <div className="flex items-center gap-10 lg:gap-2 2xl:gap-8">
         <Link
           href={"/"}
           aria-label="Nerolusi, ke beranda"
-          className="relative block h-[46px] w-[150px] shrink-0 overflow-hidden"
+          className="relative block h-10 w-[130px] shrink-0 overflow-hidden xl:h-[46px] xl:w-[150px]"
         >
           <Image
             src={"/logo2.png"}
@@ -204,79 +248,26 @@ export default function Navbar() {
           />
         </Link>
 
-        <NavigationMenu className="hidden lg:block">
-          <NavigationMenuList className="flex gap-1">
-            {navigationItems.map((item) => (
-              <NavigationMenuItem key={item.href}>
-                <NavigationMenuLink
-                  className={getNavLink(item.isActive(pathname))}
-                  href={item.href}
-                >
-                  <div className="flex items-center gap-2 font-semibold">
-                    {item.icon}
-                    <span className="whitespace-nowrap text-[15px]">{item.title}</span>
-                  </div>
-                </NavigationMenuLink>
-              </NavigationMenuItem>
-            ))}
-            {/* {user?.classid && (
-              <NavigationMenuItem>
-                <NavigationMenuTrigger>Drill</NavigationMenuTrigger>
-                <NavigationMenuContent>
-                  <ul className="grid gap-3 p-4 lg:w-[600px] lg:grid-cols-2">
-                    {soal.map((e) => (
-                      <ListItem
-                        key={e.title}
-                        title={e.title}
-                        href={e.href}
-                      ></ListItem>
-                    ))}
-                  </ul>
-                </NavigationMenuContent>
-              </NavigationMenuItem>
-            )}
-            <NavigationMenuItem>
-              <NavigationMenuTrigger>Menu</NavigationMenuTrigger>
-              <NavigationMenuContent>
-                <ul
-                  className={`grid w-[240px] gap-3 p-4 ${user?.classid && "lg:w-[600px] lg:grid-cols-2"}`}
-                >
-                  {user?.classid &&
-                    menu.map((e) => (
-                      <ListItem
-                        key={e.title}
-                        title={e.title}
-                        href={e.href}
-                        className="flex gap-2"
-                      >
-                        {e.logo}
-                      </ListItem>
-                    ))}
-                  <AuthDialog />
-                  {user?.role === "admin" && (
-                    <Link
-                      href={"/user"}
-                      className="flex justify-center rounded-lg border p-2"
-                    >
-                      Manajemen Akun
-                    </Link>
-                  )}
-                  {user?.role !== "user" && (
-                    <Link
-                      href={"/packageManagement"}
-                      className="flex justify-center rounded-lg border p-2"
-                    >
-                      Manajemen Soal
-                    </Link>
-                  )}
-                </ul>
-              </NavigationMenuContent>
-            </NavigationMenuItem> */}
-          </NavigationMenuList>
-        </NavigationMenu>
+        <NavDesktop
+          home={enrolled ? undefined : home}
+          landing={sections}
+          elearning={elearning}
+          learn={appItems}
+          rest={common}
+          isLanding={isLanding}
+        />
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-2 xl:gap-4">
+        {showJoin && (
+          <Link
+            href="/#paket"
+            className="flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[10px] bg-nero-green px-3 text-[13px] font-semibold text-white transition-colors hover:bg-[#246c4a]"
+          >
+            <HiShoppingCart className="h-4 w-4" />
+            Lihat Paket
+          </Link>
+        )}
         <div className="hidden items-center gap-4 lg:flex">
           {user ? (
             <div className="relative" ref={profileDropdownRef}>
@@ -292,7 +283,7 @@ export default function Navbar() {
                   isProfileDropdownOpen && "bg-nero-tint",
                 )}
               >
-                <span className="hidden max-w-[160px] truncate xl:inline">
+                <span className="hidden max-w-[160px] truncate 2xl:inline">
                   {user.name}
                 </span>
                 <Avatar className="h-[38px] w-[38px] border-2 border-nero-tint2">
@@ -318,6 +309,7 @@ export default function Navbar() {
                       <small className="block truncate text-[13px] text-nero-soft">
                         {user.email}
                       </small>
+                      <AccountStatus user={user} className="mt-3" />
                     </div>
                     {!isTka && (
                       <Link
@@ -365,7 +357,7 @@ export default function Navbar() {
                   isProfileDropdownOpen && "bg-nero-tint",
                 )}
               >
-                <span>Guest</span>
+                <span className="hidden xl:inline">Guest</span>
                 <Avatar className="h-[38px] w-[38px] border-2 border-nero-tint2">
                   <AvatarFallback>G</AvatarFallback>
                 </Avatar>
@@ -425,7 +417,8 @@ export default function Navbar() {
           >
             <div className="p-4">
               {user ? (
-                <div className="mb-4 flex items-center gap-3 border-b border-gray-200 pb-4">
+                <div className="mb-4 border-b border-gray-200 pb-4">
+                  <div className="flex items-center gap-3">
                   <Avatar className="h-12 w-12">
                     <AvatarImage src={user.image || ""} />
                     <AvatarFallback>{user.name?.charAt(0)}</AvatarFallback>
@@ -436,6 +429,8 @@ export default function Navbar() {
                     </span>
                     <p className="text-xs text-gray-500">{user.email}</p>
                   </div>
+                  </div>
+                  <AccountStatus user={user} className="mt-3" />
                 </div>
               ) : session.status === "loading" ? null : (
                 <div className="mb-4 border-b border-gray-200 pb-4">
@@ -463,7 +458,9 @@ export default function Navbar() {
                       "flex items-center gap-3 rounded-xl p-3 font-semibold transition-colors",
                       item.isActive(pathname)
                         ? "bg-nero-tint2 text-nero-deep"
-                        : "text-nero-soft hover:bg-nero-tint",
+                        : "highlight" in item
+                          ? "bg-[#fdf1dc] text-nero-amber-ink"
+                          : "text-nero-soft hover:bg-nero-tint",
                     )}
                   >
                     {item.icon}
@@ -541,12 +538,3 @@ const ListItem = React.forwardRef<
   );
 });
 ListItem.displayName = "ListItem";
-
-function getNavLink(isActive: boolean) {
-  return cn(
-    "flex h-10 items-center rounded-[10px] px-3.5 transition-colors duration-200",
-    isActive
-      ? "bg-nero-tint2 text-nero-deep"
-      : "text-nero-soft hover:bg-nero-tint hover:text-nero-ink",
-  );
-}

@@ -7,6 +7,7 @@ import {
 } from "~/lib/jurusanDetail";
 import {
   createTRPCRouter,
+  publicProcedure,
   subscriberProcedure,
   userProcedure,
 } from "~/server/api/trpc";
@@ -34,7 +35,7 @@ const toMajor = (row: MajorRow) => {
 /** Halaman Cek Peluang PTN. */
 export const analysisRouter = createTRPCRouter({
   /** Hanya jurusan yang datanya sudah diisi admin. */
-  options: userProcedure.query(({ ctx }) =>
+  options: publicProcedure.query(({ ctx }) =>
     ctx.db.university.findMany({
       where: { Major: { some: { detail: { isNot: null } } } },
       orderBy: { name: "asc" },
@@ -49,6 +50,25 @@ export const analysisRouter = createTRPCRouter({
       },
     }),
   ),
+
+  /** Untuk yang belum login: hanya deskripsi, tanpa angka analisis. */
+  info: publicProcedure
+    .input(z.object({ id }))
+    .query(async ({ ctx, input }) => {
+      const row = await ctx.db.major.findUnique({
+        where: { id: input.id },
+        include,
+      });
+      const [major] = row ? toMajor(row) : [];
+      if (!major) return null;
+      const { jenjang, rumpun, deskripsi, matkul, prospek } = major.detail;
+      return {
+        id: major.id,
+        name: major.name,
+        university: major.university,
+        detail: { jenjang, rumpun, deskripsi, matkul, prospek },
+      };
+    }),
 
   get: userProcedure
     .input(z.object({ ids: z.array(id).min(1).max(4) }))

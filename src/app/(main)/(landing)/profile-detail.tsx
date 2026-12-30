@@ -6,6 +6,7 @@ import { useSession } from "next-auth/react";
 import Mode from "./mode";
 import FreeTryoutButton from "./free-tryout-button";
 import { usePathname } from "next/navigation";
+import PromoBanner from "~/app/_components/landing/promo-banner";
 
 export default function ProfileDetail() {
     const { data: session, status } = useSession();
@@ -15,6 +16,8 @@ export default function ProfileDetail() {
     const isUtbk = pathname === "/utbk" || pathname.startsWith("/utbk/");
 
   return (
+    <>
+    <PromoBanner />
     <section className="nero-in mb-10 flex flex-wrap items-center justify-between gap-6">
       <ProfilCard user={{ image: user?.image ?? "", name: user?.name ?? (status === "unauthenticated" ? "Guest" : "") }}>
         <DaysLeft />
@@ -25,5 +28,6 @@ export default function ProfileDetail() {
         {isUtbk && <FreeTryoutButton />}
       </div>
     </section>
+    </>
   );
 }

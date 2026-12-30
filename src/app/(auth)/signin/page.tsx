@@ -17,6 +17,15 @@ const SUBJECTS: [string, string][] = [
 // Lembar jawaban: satu bulatan terisi per baris.
 const ANSWERS = [1, 3, 0, 2, 4, 1, 3];
 
+/** Selesai login, kembali ke jurusan yang tadi dicek. */
+const afterLogin = () => {
+  const back = new URLSearchParams(window.location.search).get("kembali");
+  // Hanya halaman Cek Peluang PTN, supaya tidak bisa diarahkan ke situs lain.
+  return back && /^\/cek-peluang-ptn(\?id=\d+)?$/.test(back)
+    ? back
+    : "/?dari=login";
+};
+
 export default function AuthPage() {
   const session = useSession();
   const router = useRouter();
@@ -24,7 +33,7 @@ export default function AuthPage() {
 
   useEffect(() => {
     if (session?.status === "authenticated") {
-      router.push("/");
+      router.push(afterLogin());
     }
   }, [session, router]);
 
@@ -37,7 +46,7 @@ export default function AuthPage() {
 
   const handleSignIn = () => {
     setLoading(true);
-    void signIn("google", { callbackUrl: "/" });
+    void signIn("google", { callbackUrl: afterLogin() });
   };
 
   return (

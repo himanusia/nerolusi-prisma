@@ -217,3 +217,93 @@ html {
 .scrollbar-hide::-webkit-scrollbar {
   display: none;  /* Safari and Chrome */
 }
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Landing page: muncul saat di-scroll. */
+[data-reveal="wait"] {
+  opacity: 0;
+  translate: 0 32px;
+  scale: 0.95;
+}
+[data-reveal="in"] {
+  transition:
+    opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+    translate 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+    scale 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--delay, 0s);
+}
+
+/* Menu melipat di navbar. */
+.nav-grp {
+  flex: none;
+  display: flex;
+  align-items: center;
+  border-radius: 12px;
+  padding: 2px;
+  transition:
+    background 0.35s,
+    box-shadow 0.35s;
+}
+.nav-grp[data-open="true"] {
+  background: #f7faf8;
+  box-shadow: inset 0 0 0 1px #dfe7e2;
+}
+.nav-fold,
+.nav-lbl {
+  display: grid;
+  grid-template-columns: 0fr;
+  transition:
+    grid-template-columns 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    margin 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s 0.45s;
+}
+.nav-fold {
+  visibility: hidden;
+}
+.nav-fold > div {
+  display: flex;
+  min-width: 0;
+  gap: 2px;
+  overflow: hidden;
+}
+.nav-fold a {
+  opacity: 0;
+  transform: translateX(-18px) scale(0.6);
+  transition:
+    opacity 0.25s,
+    transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.2s,
+    color 0.2s;
+}
+.nav-fold a:nth-child(2) {
+  transition-delay: 0.06s;
+}
+.nav-lbl {
+  margin-left: -6px;
+}
+.nav-lbl > span {
+  min-width: 0;
+  overflow: hidden;
+}
+.nav-grp[data-open="true"] .nav-fold,
+.nav-grp[data-open="true"] .nav-lbl {
+  grid-template-columns: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-columns 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    margin 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.nav-grp[data-open="true"] .nav-fold > div {
+  padding-left: 2px;
+}
+.nav-grp[data-open="true"] .nav-fold a {
+  opacity: 1;
+  transform: none;
+}
+.nav-grp[data-open="true"] .nav-lbl {
+  margin-left: 0;
+}

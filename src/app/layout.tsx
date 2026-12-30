@@ -27,7 +27,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className={jakarta.variable}>
+    <html data-scroll-behavior="smooth" lang="id" className={jakarta.variable}>
       <body>
         <SessionProvider>
           <TRPCReactProvider>
