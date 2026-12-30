@@ -18,8 +18,11 @@ const img = (className: string, src: string) => (
   <img className={className} src={src} alt="" />
 );
 
-/** Banner promosi di E-Learning. Tidak tampil untuk siswa yang sudah enroll (UTBK/TKA) dan admin. */
-export default function PromoBanner() {
+/**
+ * Banner promosi di E-Learning. Tidak tampil untuk siswa yang sudah enroll (UTBK/TKA) dan admin.
+ * `tryoutOnly`: hanya banner Free Tryout (dipakai di Cek Peluang PTN).
+ */
+export default function PromoBanner({ tryoutOnly = false }: { tryoutOnly?: boolean }) {
   const { data: session, status } = useSession();
   const tryout = useTryoutLink();
 
@@ -28,9 +31,10 @@ export default function PromoBanner() {
     status === "loading" ||
     !!user?.enrolledUtbk ||
     !!user?.enrolledTka ||
-    user?.role === "admin";
+    user?.role === "admin" ||
+    (tryoutOnly && tryout.closed);
 
-  const slides: {
+  const all: {
     id: string;
     href: string;
     external: boolean;
@@ -133,6 +137,9 @@ export default function PromoBanner() {
     },
   ];
 
+  const slides = tryoutOnly ? all.filter((slide) => slide.id === "tryout") : all;
+  const single = slides.length < 2;
+
   const { track, index, go, onScroll, holdProps } = useCarousel(
     hidden ? 0 : slides.length,
   );
@@ -187,31 +194,35 @@ export default function PromoBanner() {
           </Link>
         ))}
       </div>
-      <button type="button" aria-label="Banner sebelumnya" className="promo-nav prev" onClick={() => go(index - 1)}>
-        <ChevronLeft className="size-[18px]" />
-      </button>
-      <button type="button" aria-label="Banner berikutnya" className="promo-nav next" onClick={() => go(index + 1)}>
-        <ChevronRight className="size-[18px]" />
-      </button>
-      <div className="mt-2 flex justify-center">
-        {slides.map((slide, i) => (
-          <button
-            key={slide.id}
-            type="button"
-            aria-label={`Banner ${i + 1}`}
-            aria-current={i === index}
-            onClick={() => go(i)}
-            className="grid h-6 w-6 place-items-center"
-          >
-            <span
-              className={cn(
-                "h-2 rounded-full transition-all",
-                i === index ? "w-5 bg-nero-green" : "w-2 bg-nero-line",
-              )}
-            />
+      {!single && (
+        <>
+          <button type="button" aria-label="Banner sebelumnya" className="promo-nav prev" onClick={() => go(index - 1)}>
+            <ChevronLeft className="size-[18px]" />
           </button>
-        ))}
-      </div>
+          <button type="button" aria-label="Banner berikutnya" className="promo-nav next" onClick={() => go(index + 1)}>
+            <ChevronRight className="size-[18px]" />
+          </button>
+          <div className="mt-2 flex justify-center">
+            {slides.map((slide, i) => (
+              <button
+                key={slide.id}
+                type="button"
+                aria-label={`Banner ${i + 1}`}
+                aria-current={i === index}
+                onClick={() => go(i)}
+                className="grid h-6 w-6 place-items-center"
+              >
+                <span
+                  className={cn(
+                    "h-2 rounded-full transition-all",
+                    i === index ? "w-5 bg-nero-green" : "w-2 bg-nero-line",
+                  )}
+                />
+              </button>
+            ))}
+          </div>
+        </>
+      )}
     </section>
   );
 }

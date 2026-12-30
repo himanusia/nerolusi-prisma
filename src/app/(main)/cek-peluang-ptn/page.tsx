@@ -3,7 +3,7 @@
 import { ChevronDown, Plus } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "~/app/_components/ui/button";
 import {
@@ -20,6 +20,7 @@ import {
   PopoverTrigger,
 } from "~/app/_components/ui/popover";
 import ErrorPage from "~/app/error";
+import PromoBanner from "~/app/_components/landing/promo-banner";
 import LoadingPage from "~/app/loading";
 import type { Jalur, MajorDetail } from "~/lib/jurusanDetail";
 import { cn } from "~/lib/utils";
@@ -55,12 +56,27 @@ function Picker({
   disabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+
+  // Daftarnya selalu ke bawah, jadi geser halaman dulu kalau ruangnya kurang.
+  const toggle = (next: boolean) => {
+    setOpen(next);
+    const box = trigger.current?.getBoundingClientRect();
+    if (!next || !box) return;
+    const missing = 380 - (window.innerHeight - box.bottom);
+    if (missing > 0) {
+      // Jangan sampai tombolnya tertutup menu atas.
+      window.scrollBy({ top: Math.min(missing, box.top - 100), behavior: "smooth" });
+    }
+  };
+
   return (
     <div className="min-w-0 text-left">
       <span className="mb-1.5 block text-[13px] font-bold">{label}</span>
-      <Popover open={open} onOpenChange={setOpen}>
+      <Popover open={open} onOpenChange={toggle}>
         <PopoverTrigger asChild>
           <button
+            ref={trigger}
             type="button"
             disabled={disabled}
             aria-label={placeholder}
@@ -238,6 +254,10 @@ function CekPeluang() {
 
   return (
     <div className="nero-in flex flex-col gap-6">
+      {/* Jarak bawahnya sudah diatur gap halaman. */}
+      <div className="mx-auto w-full max-w-[860px] empty:hidden [&>section]:mb-0">
+        <PromoBanner tryoutOnly />
+      </div>
       <section
         className={cn(
           "mx-auto w-full max-w-[820px] text-center",
@@ -279,6 +299,9 @@ function CekPeluang() {
           </p>
         )}
       </section>
+
+      {/* Ruang supaya halaman bisa digeser dan daftar pilihan tidak terpotong. */}
+      {!selected && <div aria-hidden="true" className="h-72" />}
 
       {selected && (result.isLoading || info.isLoading) && <LoadingPage />}
       {selected && isGuest && info.data && (
