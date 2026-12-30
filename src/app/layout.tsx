@@ -8,6 +8,7 @@ import { extractRouterConfig } from "uploadthing/server";
 
 import { ourFileRouter } from "~/app/api/uploadthing/core";
 import { Toaster } from "./_components/ui/sonner";
+import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "~/lib/site";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -17,8 +18,18 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Nerolusi",
-  description: "Nerolusi",
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE_TITLE, template: "%s | Nerolusi" },
+  description: SITE_DESCRIPTION,
+  applicationName: "Nerolusi",
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    siteName: "Nerolusi",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: "/logo.png",
+  },
 };
 
 export default function RootLayout({

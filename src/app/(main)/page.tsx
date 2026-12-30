@@ -1,7 +1,23 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Landing from "~/app/_components/landing/landing";
 import { auth } from "~/server/auth";
+import { SITE_DESCRIPTION, SITE_URL } from "~/lib/site";
 import AdminDashboard from "./(management)/admin-dashboard";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
+/** Data terstruktur supaya Google mengenali Nerolusi sebagai lembaga bimbel. */
+const ORGANIZATION = {
+  "@context": "https://schema.org",
+  "@type": "EducationalOrganization",
+  name: "Nerolusi",
+  alternateName: "Bimbel Nerolusi",
+  url: SITE_URL,
+  logo: `${SITE_URL}/logo.png`,
+  description: SITE_DESCRIPTION,
+  sameAs: ["https://www.instagram.com/bimbelnerolusi"],
+};
 
 /**
  * "/": landing page. Admin melihat dashboard, siswa yang sudah enroll UTBK
@@ -25,6 +41,12 @@ export default async function RootPage({
       <AdminDashboard />
     </div>
   ) : (
-    <Landing />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION) }}
+      />
+      <Landing />
+    </>
   );
 }
