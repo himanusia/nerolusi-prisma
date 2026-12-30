@@ -5,9 +5,9 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "~/lib/utils";
-import { api } from "~/trpc/react";
 import { ALUMNI, WA_LINK } from "./promo";
 import { useCarousel } from "./use-carousel";
+import { useTryoutLink } from "./use-tryout-link";
 
 const button =
   "inline-flex min-h-[46px] items-center justify-center gap-2.5 rounded-[14px] px-5 text-sm font-bold transition-transform hover:-translate-y-0.5 md:min-h-[50px] md:px-6 md:text-base";
@@ -32,9 +32,8 @@ function Poster({ src, alt }: { src: string; alt: string }) {
 }
 
 export default function HeroCarousel({ promo }: { promo: boolean }) {
-  const { data: tryout } = api.freeTryout.getButton.useQuery();
   // Slide tryout disembunyikan kalau admin menutup pendaftaran.
-  const tryoutClosed = !!tryout?.configured && !tryout.title;
+  const tryout = useTryoutLink();
 
   const actions = (children: ReactNode) => (
     <div
@@ -134,7 +133,7 @@ export default function HeroCarousel({ promo }: { promo: boolean }) {
     });
   }
 
-  if (promo && !tryoutClosed) {
+  if (promo && !tryout.closed) {
     slides.push({
       id: "tryout",
       bg: "bg-[linear-gradient(115deg,#7c1010,#c92424)]",
@@ -149,7 +148,11 @@ export default function HeroCarousel({ promo }: { promo: boolean }) {
           </p>
           {actions(
             <>
-              <Link href="/utbk" className={yellow}>
+              <Link
+                href={tryout.href}
+                {...(tryout.external && { target: "_blank", rel: "noopener noreferrer" })}
+                className={yellow}
+              >
                 Daftar Gratis
                 <ArrowRight className="size-[18px]" />
               </Link>

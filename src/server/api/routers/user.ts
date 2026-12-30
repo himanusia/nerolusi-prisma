@@ -6,6 +6,9 @@ import {
   userProcedure,
 } from "~/server/api/trpc";
 
+/** Koin otomatis saat admin mencentang Enrolled UTBK atau TKA. */
+const ENROLL_COINS = 50;
+
 export const userRouter = createTRPCRouter({
   getSessionUser: userProcedure.query(async ({ ctx }) => {
     return await ctx.db.user.findUnique({
@@ -86,10 +89,20 @@ export const userRouter = createTRPCRouter({
         throw new Error("Unauthorized");
       }
 
-      await ctx.db.user.update({
-        where: { id: input.userId },
-        data: { enrolledUtbk: input.enrolledUtbk },
+      if (!input.enrolledUtbk) {
+        await ctx.db.user.update({
+          where: { id: input.userId },
+          data: { enrolledUtbk: false },
+        });
+        return { coins: 0 };
+      }
+      // Koin hanya diberikan saat centangnya berubah dari mati ke nyala,
+      // jadi permintaan dobel tidak menambah koin dua kali.
+      const { count } = await ctx.db.user.updateMany({
+        where: { id: input.userId, enrolledUtbk: false },
+        data: { enrolledUtbk: true, token: { increment: ENROLL_COINS } },
       });
+      return { coins: count * ENROLL_COINS };
     }),
 
   // New mutation to update enrolledTka
@@ -105,10 +118,20 @@ export const userRouter = createTRPCRouter({
         throw new Error("Unauthorized");
       }
 
-      await ctx.db.user.update({
-        where: { id: input.userId },
-        data: { enrolledTka: input.enrolledTka },
+      if (!input.enrolledTka) {
+        await ctx.db.user.update({
+          where: { id: input.userId },
+          data: { enrolledTka: false },
+        });
+        return { coins: 0 };
+      }
+      // Koin hanya diberikan saat centangnya berubah dari mati ke nyala,
+      // jadi permintaan dobel tidak menambah koin dua kali.
+      const { count } = await ctx.db.user.updateMany({
+        where: { id: input.userId, enrolledTka: false },
+        data: { enrolledTka: true, token: { increment: ENROLL_COINS } },
       });
+      return { coins: count * ENROLL_COINS };
     }),
 
   updateProfile: userProcedure

@@ -20,8 +20,8 @@ const ANSWERS = [1, 3, 0, 2, 4, 1, 3];
 /** Selesai login, kembali ke jurusan yang tadi dicek. */
 const afterLogin = () => {
   const back = new URLSearchParams(window.location.search).get("kembali");
-  // Hanya halaman Cek Peluang PTN, supaya tidak bisa diarahkan ke situs lain.
-  return back && /^\/cek-peluang-ptn(\?id=\d+)?$/.test(back)
+  // Hanya halaman tertentu, supaya tidak bisa diarahkan ke situs lain.
+  return back && /^\/(cek-peluang-ptn(\?id=\d+)?|daftar-tryout)$/.test(back)
     ? back
     : "/?dari=login";
 };

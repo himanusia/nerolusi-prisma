@@ -135,11 +135,15 @@ export default function UserTable({ userData }: { userData: User[] }) {
 
     if (event.colDef.field === "enrolledUtbk") {
       try {
-        await updateEnrolledUtbkMutation.mutateAsync({
+        const { coins } = await updateEnrolledUtbkMutation.mutateAsync({
           userId: updatedData.id,
           enrolledUtbk: updatedData.enrolledUtbk,
         });
-        toast.success("UTBK enrollment updated successfully!");
+        toast.success(
+          coins
+            ? `UTBK enrollment updated, +${coins} koin`
+            : "UTBK enrollment updated successfully!",
+        );
       } catch (error) {
         console.error("Failed to update UTBK enrollment:", error);
         toast.error("Failed to update UTBK enrollment.");
@@ -149,11 +153,15 @@ export default function UserTable({ userData }: { userData: User[] }) {
 
     if (event.colDef.field === "enrolledTka") {
       try {
-        await updateEnrolledTkaMutation.mutateAsync({
+        const { coins } = await updateEnrolledTkaMutation.mutateAsync({
           userId: updatedData.id,
           enrolledTka: updatedData.enrolledTka,
         });
-        toast.success("TKA enrollment updated successfully!");
+        toast.success(
+          coins
+            ? `TKA enrollment updated, +${coins} koin`
+            : "TKA enrollment updated successfully!",
+        );
       } catch (error) {
         console.error("Failed to update TKA enrollment:", error);
         toast.error("Failed to update TKA enrollment.");

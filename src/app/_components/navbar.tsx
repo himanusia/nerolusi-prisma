@@ -409,10 +409,10 @@ export default function Navbar() {
         <>
           <div
             onClick={closeMobileMenu}
-            className="fixed inset-0 z-40 lg:hidden"
+            className="fixed inset-x-0 top-[68px] z-40 h-[100dvh] bg-black/40 lg:hidden"
           />
           <div
-            className="nero-pop absolute left-0 right-0 top-[68px] z-50 border-b border-nero-line bg-white shadow-lg lg:hidden"
+            className="nero-pop absolute left-0 right-0 top-[68px] z-50 max-h-[70dvh] overflow-y-auto overscroll-contain rounded-b-2xl border-b border-nero-line bg-white shadow-lg lg:hidden"
             ref={mobileMenuRef}
           >
             <div className="p-4">

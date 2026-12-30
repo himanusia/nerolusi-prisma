@@ -4,14 +4,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { cn } from "~/lib/utils";
-import { api } from "~/trpc/react";
 import { promoOpen, WA_LINK } from "./promo";
 import { useCarousel } from "./use-carousel";
+import { useTryoutLink } from "./use-tryout-link";
 
 /** Banner promosi di E-Learning. Tidak tampil untuk siswa yang sudah enroll UTBK. */
 export default function PromoBanner() {
   const { data: session, status } = useSession();
-  const { data: tryout } = api.freeTryout.getButton.useQuery();
+  const tryout = useTryoutLink();
 
   const hidden = status === "loading" || !!session?.user.enrolledUtbk;
   const promo = promoOpen();
@@ -31,12 +31,12 @@ export default function PromoBanner() {
           },
         ]
       : []),
-    ...(promo && !(tryout?.configured && !tryout.title)
+    ...(promo && !tryout.closed
       ? [
           {
             id: "tryout",
-            href: tryout?.title ? "/daftar-tryout" : "/utbk",
-            external: false,
+            href: tryout.href,
+            external: tryout.external,
             bg: "bg-[linear-gradient(115deg,#7c1010,#c92424)]",
             title: "Free Tryout #1 UTBK SNBT 2027",
             price: false,
