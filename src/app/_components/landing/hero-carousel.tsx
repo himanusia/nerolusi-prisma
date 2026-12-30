@@ -31,7 +31,7 @@ function Poster({ src, alt }: { src: string; alt: string }) {
   );
 }
 
-export default function HeroCarousel({ promo }: { promo: boolean }) {
+export default function HeroCarousel() {
   // Slide tryout disembunyikan kalau admin menutup pendaftaran.
   const tryout = useTryoutLink();
 
@@ -86,54 +86,52 @@ export default function HeroCarousel({ promo }: { promo: boolean }) {
       },
     ];
 
-  if (promo) {
-    slides.push({
-      id: "gotbk",
-      bg: "bg-[#5c1a22]",
-      copy: () => (
-        <>
-          <p className={chip}>Special price hingga 1 Januari</p>
-          <h2 className={heading}>
-            Re-opening <span className="block text-[#ffd83d]">GO-TBK 2027</span>
-          </h2>
-          <p className="flex flex-wrap items-baseline justify-center gap-x-4 md:justify-start">
-            <b className="text-[38px] font-extrabold md:text-[56px]">Rp329.000</b>
-            <s className="text-xl font-semibold text-white/65">Rp650.000</s>
-          </p>
-          <p className="text-[15px] font-semibold text-white/90 md:text-lg">
-            65x pertemuan online · 7x try out · bimbingan 24 jam
-          </p>
-          {actions(
-            <a href={WA_LINK} target="_blank" rel="noopener noreferrer" className={yellow}>
-              Tanya-tanya via WhatsApp
-              <ArrowRight className="size-[18px]" />
-            </a>,
-          )}
-          <div className="mt-2 flex flex-wrap items-center justify-center text-[13px] text-white/80">
-            {ALUMNI.map(([file, name]) => (
-              <Image
-                key={file}
-                src={`/banner/${file}.jpg`}
-                alt={name}
-                width={44}
-                height={44}
-                className="-mr-3 size-11 rounded-full border-2 border-white object-cover object-top"
-              />
-            ))}
-            <span className="ml-6 text-left">
-              Alumni kami di
-              <b className="block text-sm text-white">UNPAD, UNS, UPI, UNBRAW</b>
-            </span>
-          </div>
-        </>
-      ),
-      art: (
-        <Poster src="/banner/poster-gotbk.jpg" alt="Poster Re-opening GO-TBK 2027" />
-      ),
-    });
-  }
+  slides.push({
+    id: "gotbk",
+    bg: "bg-[#5c1a22]",
+    copy: () => (
+      <>
+        <p className={chip}>Special price hingga 1 Januari</p>
+        <h2 className={heading}>
+          Re-opening <span className="block text-[#ffd83d]">GO-TBK 2027</span>
+        </h2>
+        <p className="flex flex-wrap items-baseline justify-center gap-x-4 md:justify-start">
+          <b className="text-[38px] font-extrabold md:text-[56px]">Rp329.000</b>
+          <s className="text-xl font-semibold text-white/65">Rp650.000</s>
+        </p>
+        <p className="text-[15px] font-semibold text-white/90 md:text-lg">
+          65x pertemuan online · 7x try out · bimbingan 24 jam
+        </p>
+        {actions(
+          <a href={WA_LINK} target="_blank" rel="noopener noreferrer" className={yellow}>
+            Tanya-tanya via WhatsApp
+            <ArrowRight className="size-[18px]" />
+          </a>,
+        )}
+        <div className="mt-2 flex flex-wrap items-center justify-center text-[13px] text-white/80">
+          {ALUMNI.map(([file, name]) => (
+            <Image
+              key={file}
+              src={`/banner/${file}.jpg`}
+              alt={name}
+              width={44}
+              height={44}
+              className="-mr-3 size-11 rounded-full border-2 border-white object-cover object-top"
+            />
+          ))}
+          <span className="ml-6 text-left">
+            Alumni kami di
+            <b className="block text-sm text-white">UNPAD, UNS, UPI, UNBRAW</b>
+          </span>
+        </div>
+      </>
+    ),
+    art: (
+      <Poster src="/banner/poster-gotbk.jpg" alt="Poster Re-opening GO-TBK 2027" />
+    ),
+  });
 
-  if (promo && !tryout.closed) {
+  if (!tryout.closed) {
     slides.push({
       id: "tryout",
       bg: "bg-[linear-gradient(115deg,#7c1010,#c92424)]",

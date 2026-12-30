@@ -143,10 +143,12 @@ export default function Navbar() {
 
   const enrolled = !!user?.enrolledUtbk;
   const isLanding = pathname === "/" && user?.role !== "admin";
+  // Murid (enroll UTBK atau TKA) tidak lagi ditawari paket.
+  const isStudent = !!user?.enrolledUtbk || !!user?.enrolledTka;
   // Ajakan bergabung hanya untuk yang belum enroll.
   const showJoin =
     session.status !== "loading" &&
-    !enrolled &&
+    !isStudent &&
     user?.role !== "admin" &&
     user?.role !== "teacher";
 
@@ -323,15 +325,17 @@ export default function Navbar() {
                       </Link>
                     )}
 
-                    <Link
-                      href="/beli-paket"
-                      onClick={closeProfileDropdown}
-                      role="menuitem"
-                        className="flex h-11 items-center gap-3 rounded-[10px] px-3 text-sm font-semibold text-nero-ink transition-colors hover:bg-nero-tint"
-                    >
-                      <HiShoppingCart className="h-[18px] w-[18px] text-nero-soft" />
-                      Beli Paket
-                    </Link>
+                    {!isStudent && (
+                      <Link
+                        href="/beli-paket"
+                        onClick={closeProfileDropdown}
+                        role="menuitem"
+                          className="flex h-11 items-center gap-3 rounded-[10px] px-3 text-sm font-semibold text-nero-ink transition-colors hover:bg-nero-tint"
+                      >
+                        <HiShoppingCart className="h-[18px] w-[18px] text-nero-soft" />
+                        Beli Paket
+                      </Link>
+                    )}
                     <div className="my-1.5 border-t border-nero-line"></div>
                     <button
                       onClick={handleLogout}
@@ -484,14 +488,16 @@ export default function Navbar() {
                         </Link>
                       )}
 
-                      <Link
-                        href="/beli-paket"
-                        onClick={() => setIsMobileMenuOpen(false)}
-                        className="flex items-center gap-3 rounded-lg p-3 text-gray-700 transition-colors hover:bg-gray-50"
-                      >
-                        <HiShoppingCart className="h-5 w-5" />
-                        <span className="font-medium">Beli Paket</span>
-                      </Link>
+                      {!isStudent && (
+                        <Link
+                          href="/beli-paket"
+                          onClick={() => setIsMobileMenuOpen(false)}
+                          className="flex items-center gap-3 rounded-lg p-3 text-gray-700 transition-colors hover:bg-gray-50"
+                        >
+                          <HiShoppingCart className="h-5 w-5" />
+                          <span className="font-medium">Beli Paket</span>
+                        </Link>
+                      )}
                     </div>
                   </div>
 

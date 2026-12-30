@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { cn } from "~/lib/utils";
 import HeroCarousel from "./hero-carousel";
-import { promoOpen, WA_LINK } from "./promo";
+import { WA_LINK } from "./promo";
 import Reveal from "./reveal";
 
 const PROBLEMS = [
@@ -118,7 +118,7 @@ function Section({
 export default function Landing() {
   return (
     <main className="bg-nero-bg text-nero-ink">
-      <HeroCarousel promo={promoOpen()} />
+      <HeroCarousel />
       <Reveal />
 
       <Section

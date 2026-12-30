@@ -4,34 +4,34 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { cn } from "~/lib/utils";
-import { promoOpen, WA_LINK } from "./promo";
+import { WA_LINK } from "./promo";
 import { useCarousel } from "./use-carousel";
 import { useTryoutLink } from "./use-tryout-link";
 
-/** Banner promosi di E-Learning. Tidak tampil untuk siswa yang sudah enroll UTBK. */
+/** Banner promosi di E-Learning. Tidak tampil untuk siswa yang sudah enroll (UTBK/TKA) dan admin. */
 export default function PromoBanner() {
   const { data: session, status } = useSession();
   const tryout = useTryoutLink();
 
-  const hidden = status === "loading" || !!session?.user.enrolledUtbk;
-  const promo = promoOpen();
+  const user = session?.user;
+  const hidden =
+    status === "loading" ||
+    !!user?.enrolledUtbk ||
+    !!user?.enrolledTka ||
+    user?.role === "admin";
   const slides = [
-    ...(promo
-      ? [
-          {
-            id: "gotbk",
-            href: WA_LINK,
-            external: true,
-            bg: "bg-[#5c1a22]",
-            title: "Re-opening GO-TBK 2027",
-            price: true,
-            text: "65x pertemuan online · 7x try out · Hingga 1 Januari",
-            cta: "Tanya-tanya via WhatsApp",
-            image: "/banner/poster-gotbk.jpg",
-          },
-        ]
-      : []),
-    ...(promo && !tryout.closed
+    {
+      id: "gotbk",
+      href: WA_LINK,
+      external: true,
+      bg: "bg-[#5c1a22]",
+      title: "Re-opening GO-TBK 2027",
+      price: true,
+      text: "65x pertemuan online · 7x try out · Hingga 1 Januari",
+      cta: "Tanya-tanya via WhatsApp",
+      image: "/banner/poster-gotbk.jpg",
+    },
+    ...(!tryout.closed
       ? [
           {
             id: "tryout",
