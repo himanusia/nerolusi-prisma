@@ -236,7 +236,7 @@ export default function HeroCarousel() {
       {slides.length > 1 && (
         <div
           {...holdProps}
-          className="absolute bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-black/30 p-1.5"
+          className="absolute bottom-5 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 rounded-full bg-black/30 p-1.5"
         >
           <button type="button" aria-label="Slide sebelumnya" className={arrow} onClick={() => go(index - 1)}>
             <ChevronLeft className="size-[18px]" />
