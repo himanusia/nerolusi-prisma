@@ -7,6 +7,7 @@ import {
 } from "./ui/navigation-menu";
 import NavDesktop from "./nav-desktop";
 import AccountStatus from "./account-status";
+import ScrollHint from "./scroll-hint";
 import { Button } from "./ui/button";
 import { cn } from "~/lib/utils";
 import { useSession, signOut } from "next-auth/react";
@@ -90,6 +91,7 @@ export default function Navbar() {
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const profileDropdownRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLDivElement>(null);
 
   const toggleMobileMenu = () => {
     setIsMobileMenuOpen(!isMobileMenuOpen);
@@ -119,6 +121,8 @@ export default function Navbar() {
       if (
         mobileMenuRef.current &&
         !mobileMenuRef.current.contains(event.target as Node) &&
+        // Tombol hamburger/X menutup sendiri; kalau ikut di sini, menu terbuka lagi.
+        !menuButtonRef.current?.contains(event.target as Node) &&
         isMobileMenuOpen
       ) {
         closeMobileMenu();
@@ -232,12 +236,12 @@ export default function Navbar() {
   ];
 
   return (
-    <div className="sticky left-0 top-0 z-50 flex h-[68px] w-full items-center justify-between border-b border-nero-line bg-white px-5 sm:px-8 lg:px-5 xl:px-8 2xl:px-[max(2rem,calc((100vw-1360px)/2+2rem))]">
+    <div className="sticky left-0 top-0 z-50 flex h-[68px] w-full items-center justify-between border-b border-nero-line bg-white px-4 sm:px-8 lg:px-5 xl:px-8 2xl:px-[max(2rem,calc((100vw-1360px)/2+2rem))]">
       <div className="flex items-center gap-10 lg:gap-2 2xl:gap-5">
         <Link
           href={"/"}
           aria-label="Nerolusi, ke beranda"
-          className="relative block h-10 w-[130px] shrink-0 overflow-hidden xl:h-[46px] xl:w-[150px]"
+          className="relative block h-10 w-[100px] shrink-0 overflow-hidden min-[360px]:w-[112px] sm:w-[130px] xl:h-[46px] xl:w-[150px]"
         >
           <Image
             src={"/logo2.png"}
@@ -259,17 +263,25 @@ export default function Navbar() {
         />
       </div>
 
-      <div className="flex items-center gap-2 xl:gap-4">
+      <div className="flex items-center gap-1 sm:gap-2 xl:gap-4">
+        {/* Di HP tempat tombol ini dipakai E-Learning. */}
+        <Link
+          href={elearning.href}
+          className="flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[10px] bg-nero-green px-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#246c4a] lg:hidden"
+        >
+          <HiBookOpen className="hidden h-4 w-4 min-[360px]:block" />
+          E-Learning
+        </Link>
         {showJoin && (
           <Link
             href="/#paket"
-            className="flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[10px] bg-nero-green px-3 text-[13px] font-semibold text-white transition-colors hover:bg-[#246c4a]"
+            className="hidden h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[10px] bg-nero-green px-3 text-[13px] font-semibold text-white transition-colors hover:bg-[#246c4a] lg:flex"
           >
             <HiShoppingCart className="h-4 w-4" />
             Lihat Paket
           </Link>
         )}
-        <div className="hidden items-center gap-4 lg:flex">
+        <div className="flex items-center gap-4">
           {user ? (
             <div className="relative" ref={profileDropdownRef}>
               {/* <span className="text-sm text-black">{user.name}</span> */}
@@ -280,7 +292,7 @@ export default function Navbar() {
                 aria-expanded={isProfileDropdownOpen}
                 aria-label="Menu akun"
                 className={cn(
-                  "flex items-center gap-2.5 rounded-xl py-1 pl-3 pr-1.5 text-sm font-semibold transition-colors hover:bg-nero-tint",
+                  "flex items-center gap-2.5 rounded-xl py-1 text-sm font-semibold transition-colors hover:bg-nero-tint lg:pl-3 lg:pr-1.5",
                   isProfileDropdownOpen && "bg-nero-tint",
                 )}
               >
@@ -293,7 +305,7 @@ export default function Navbar() {
                 </Avatar>
                 <HiChevronDown
                   className={cn(
-                    "h-4 w-4 text-nero-soft transition-transform",
+                    "hidden h-4 w-4 text-nero-soft transition-transform lg:block",
                     isProfileDropdownOpen && "rotate-180",
                   )}
                 />
@@ -356,7 +368,7 @@ export default function Navbar() {
                 aria-expanded={isProfileDropdownOpen}
                 aria-label="Menu akun"
                 className={cn(
-                  "flex items-center gap-2.5 rounded-xl py-1 pl-3 pr-1.5 text-sm font-semibold transition-colors hover:bg-nero-tint",
+                  "flex items-center gap-2.5 rounded-xl py-1 text-sm font-semibold transition-colors hover:bg-nero-tint lg:pl-3 lg:pr-1.5",
                   isProfileDropdownOpen && "bg-nero-tint",
                 )}
               >
@@ -366,7 +378,7 @@ export default function Navbar() {
                 </Avatar>
                 <HiChevronDown
                   className={cn(
-                    "h-4 w-4 text-nero-soft transition-transform",
+                    "hidden h-4 w-4 text-nero-soft transition-transform lg:block",
                     isProfileDropdownOpen && "rotate-180",
                   )}
                 />
@@ -396,11 +408,13 @@ export default function Navbar() {
         </div>
 
         {/* Mobile Menu Button */}
-        <div className="lg:hidden">
+        <div className="lg:hidden" ref={menuButtonRef}>
           <Button
             variant="ghost"
             size="sm"
             onClick={toggleMobileMenu}
+            aria-label={isMobileMenuOpen ? "Tutup menu" : "Buka menu"}
+            aria-expanded={isMobileMenuOpen}
             className="p-2"
           >
             {isMobileMenuOpen ? <HiX size={24} /> : <HiMenu size={24} />}
@@ -415,10 +429,11 @@ export default function Navbar() {
             className="fixed inset-x-0 top-[68px] z-40 h-[100dvh] bg-black/40 lg:hidden"
           />
           <div
-            className="nero-pop absolute left-0 right-0 top-[68px] z-50 max-h-[70dvh] overflow-y-auto overscroll-contain rounded-b-2xl border-b border-nero-line bg-white shadow-lg lg:hidden"
+            className="nero-pop absolute left-0 right-0 top-[68px] z-50 overflow-hidden rounded-b-2xl border-b border-nero-line bg-white shadow-lg lg:hidden"
             ref={mobileMenuRef}
           >
-            <div className="p-4">
+            <ScrollHint>
+            <div className="p-4 pr-5">
               {user ? (
                 <div className="mb-4 border-b border-gray-200 pb-4">
                   <div className="flex items-center gap-3">
@@ -470,6 +485,16 @@ export default function Navbar() {
                     <span className="font-medium">{item.title}</span>
                   </Link>
                 ))}
+                {showJoin && (
+                  <Link
+                    href="/#paket"
+                    onClick={closeMobileMenu}
+                    className="flex items-center gap-3 rounded-xl p-3 font-semibold text-nero-soft transition-colors hover:bg-nero-tint"
+                  >
+                    <HiShoppingCart className="h-5 w-5" />
+                    <span className="font-medium">Lihat Paket</span>
+                  </Link>
+                )}
               </div>
 
               {user && (
@@ -513,6 +538,7 @@ export default function Navbar() {
                 </>
               )}
             </div>
+            </ScrollHint>
           </div>
         </>
       )}
