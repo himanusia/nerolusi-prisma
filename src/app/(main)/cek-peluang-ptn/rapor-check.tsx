@@ -63,7 +63,7 @@ export default function RaporCheck({
   if (!isPremium) {
     return (
       <Link
-        href="/beli-paket"
+        href="/#paket"
         className={cn(card, "transition-colors hover:border-nero-green")}
       >
         {heading}

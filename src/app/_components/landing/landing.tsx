@@ -229,14 +229,14 @@ export default function Landing() {
           </>
         }
       >
-        <div className="mx-auto mt-12 grid max-w-[860px] gap-6 text-left text-nero-ink md:grid-cols-2">
+        <div className="mx-auto mt-9 grid max-w-[940px] gap-5 text-left text-nero-ink md:grid-cols-2">
           {PLANS.map((plan, i) => (
             <article
               key={plan.name}
               data-reveal=""
               style={delay(i)}
               className={cn(
-                "relative flex flex-col rounded-2xl bg-white p-6 md:p-8",
+                "relative flex flex-col rounded-2xl bg-white p-5 md:p-6",
                 plan.top && "ring-4 ring-nero-amber",
               )}
             >
@@ -245,36 +245,45 @@ export default function Landing() {
                   Paling Populer
                 </span>
               )}
-              <h3 className="flex items-center gap-3 text-xl font-extrabold">
-                <Image src="/landing/Nerolusi-Icon.png" alt="" width={52} height={52} className="h-auto w-[52px]" />
+              <h3 className="flex items-center gap-3 text-lg font-extrabold leading-tight">
+                <Image src="/landing/Nerolusi-Icon.png" alt="" width={40} height={40} className="h-auto w-10" />
                 <span>
                   Inti-UTBK <span className="text-[#d9941a]">{plan.name}</span>
+                  <small className="mt-0.5 block text-xs font-medium text-nero-soft">
+                    Akses hingga pelaksanaan UTBK
+                  </small>
                 </span>
               </h3>
-              <p className="mt-3 text-sm text-nero-soft">
-                Akses Hingga Pelaksanaan UTBK (Ujian Tulis Berbasis Komputer)
-              </p>
-              <div className="my-5 flex flex-col border-y border-nero-line py-4">
-                <s className="font-semibold text-nero-soft">{plan.before}</s>
-                <b className="text-4xl font-extrabold text-nero-green">{plan.price}</b>
-                <small className="text-[13px] font-semibold text-nero-red">
+              <div className="my-4 border-y border-nero-line py-3">
+                <div className="flex flex-wrap items-baseline gap-x-2.5">
+                  <b className="text-[32px] font-extrabold leading-tight text-nero-green">{plan.price}</b>
+                  <s className="text-sm font-semibold text-nero-soft">{plan.before}</s>
+                </div>
+                <small className="block text-xs font-semibold text-nero-red">
                   Promo Sangat Terbatas!
                 </small>
               </div>
-              <ul className="mb-6 flex flex-1 flex-col gap-2.5">
-                {plan.included.map((item) => (
-                  <li key={item} className="flex gap-2.5">
-                    <Check className="mt-0.5 size-[18px] shrink-0 text-nero-green" />
-                    {item}
-                  </li>
+              {/* Dua daftar terpisah supaya baris panjang tidak membuat celah di kolom sebelah. */}
+              <div className="mb-5 grid flex-1 grid-cols-2 content-start gap-x-3 text-[13px] leading-snug">
+                {[0, 1].map((column) => (
+                  <ul key={column} className="flex flex-col gap-2">
+                    {[...plan.included, ...plan.excluded].map((item, n) => {
+                      if (n % 2 !== column) return null;
+                      const off = plan.excluded.includes(item);
+                      return (
+                        <li key={item} className={cn("flex gap-1.5", off && "text-nero-faint")}>
+                          {off ? (
+                            <X className="mt-0.5 size-3.5 shrink-0" aria-label="Tidak termasuk" />
+                          ) : (
+                            <Check className="mt-0.5 size-3.5 shrink-0 text-nero-green" />
+                          )}
+                          {item}
+                        </li>
+                      );
+                    })}
+                  </ul>
                 ))}
-                {plan.excluded.map((item) => (
-                  <li key={item} className="flex gap-2.5 text-nero-faint">
-                    <X className="mt-0.5 size-[18px] shrink-0" aria-label="Tidak termasuk" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
+              </div>
               <a
                 {...wa}
                 className={cn(
