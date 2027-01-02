@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, ImageIcon } from "lucide-react";
 import { useState } from "react";
 import { Button } from "~/app/_components/ui/button";
 import {
@@ -12,7 +12,37 @@ import {
 } from "~/app/_components/ui/dialog";
 import { getProofSrc } from "~/lib/freeTryout";
 
-/** Foto kecil di tabel. Diklik untuk melihat ukuran besar di popup. */
+/** Tempat foto dengan keterangan selama diunduh atau kalau gagal. */
+function Photo({ src, alt }: { src: string; alt: string }) {
+  const [status, setStatus] = useState<"loading" | "done" | "error">("loading");
+
+  return (
+    <div className="relative flex h-[60vh] items-center justify-center rounded-md border bg-gray-50">
+      {status !== "done" && (
+        <p className="absolute text-sm text-gray-500">
+          {status === "loading"
+            ? "Memuat foto..."
+            : "Foto tidak bisa dimuat. Tutup, lalu coba lagi."}
+        </p>
+      )}
+      {status !== "error" && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={src}
+          alt={alt}
+          onLoad={() => setStatus("done")}
+          onError={() => setStatus("error")}
+          className="relative max-h-full max-w-full object-contain"
+        />
+      )}
+    </div>
+  );
+}
+
+/**
+ * Foto tidak dimuat di tabel: ratusan screenshot sekaligus membuat halaman berat.
+ * Baru diambil saat tombolnya diklik, satu per satu di popup.
+ */
 export default function ProofImages({
   images,
   title,
@@ -25,25 +55,16 @@ export default function ProofImages({
 
   return (
     <>
-      <div className="flex gap-1.5">
-        {images.map((url, i) => (
-          <button
-            key={url}
-            type="button"
-            onClick={() => setOpen(i)}
-            aria-label={`Lihat foto ${i + 1}`}
-            className="shrink-0"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={getProofSrc(url)}
-              alt={`Foto ${i + 1}`}
-              loading="lazy"
-              className="h-24 w-16 rounded-md border object-cover object-top hover:opacity-80"
-            />
-          </button>
-        ))}
-      </div>
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        className="whitespace-nowrap"
+        onClick={() => setOpen(0)}
+      >
+        <ImageIcon className="mr-2 h-4 w-4" />
+        Lihat {images.length} foto
+      </Button>
 
       <Dialog open={open !== null} onOpenChange={(o) => !o && setOpen(null)}>
         <DialogContent className="max-w-2xl">
@@ -53,13 +74,13 @@ export default function ProofImages({
               Foto {index + 1} dari {images.length}
             </DialogDescription>
           </DialogHeader>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            key={images[index]}
-            src={getProofSrc(images[index]!)}
-            alt={`Foto ${index + 1}`}
-            className="mx-auto max-h-[65vh] w-auto max-w-full rounded-md border object-contain"
-          />
+          {open !== null && (
+            <Photo
+              key={images[index]}
+              src={getProofSrc(images[index]!)}
+              alt={`Foto ${index + 1}`}
+            />
+          )}
           {images.length > 1 && (
             <div className="flex justify-between">
               <Button

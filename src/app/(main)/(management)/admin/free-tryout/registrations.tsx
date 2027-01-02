@@ -28,6 +28,9 @@ import ProofImages from "./proof-images";
 
 type Row = RouterOutputs["freeTryout"]["registrations"][number];
 
+/** Baris yang ditampilkan sekali muat, supaya halaman tetap ringan. */
+const PAGE_SIZE = 50;
+
 const STATUS = {
   pending: { label: "Menunggu", className: "bg-[#fdf3df] text-[#6f4304]" },
   verified: { label: "Terverifikasi", className: "bg-nero-tint2 text-nero-green" },
@@ -63,6 +66,8 @@ export default function Registrations({
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<"all" | Row["status"]>("all");
   const [confirm, setConfirm] = useState<string[] | null>(null);
+  const [limit, setLimit] = useState(PAGE_SIZE);
+  const [exporting, setExporting] = useState(false);
 
   const refresh = () => void utils.freeTryout.invalidate();
   const verify = api.freeTryout.verify.useMutation({
@@ -92,7 +97,7 @@ export default function Registrations({
   );
   const pending = shown.filter((r) => r.status === "pending").map((r) => r.id);
 
-  const handleExport = async () => {
+  const buildExcel = async () => {
     const { default: ExcelJS } = await import("exceljs");
     const workbook = new ExcelJS.Workbook();
     const sheet = workbook.addWorksheet("Pendaftar", {
@@ -147,8 +152,25 @@ export default function Registrations({
     const link = document.createElement("a");
     link.href = url;
     link.download = `pendaftar-${title.replace(/[^\w]+/g, "-").toLowerCase()}.xlsx`;
+    document.body.appendChild(link);
     link.click();
-    URL.revokeObjectURL(url);
+    link.remove();
+    // Jangan langsung dicabut: sebagian browser belum selesai mengunduh.
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  };
+
+  const handleExport = async () => {
+    setExporting(true);
+    try {
+      await buildExcel();
+    } catch (error) {
+      console.error(error);
+      toast.error(
+        `Export gagal: ${error instanceof Error ? error.message : "kesalahan tidak dikenal"}. Muat ulang halaman, lalu coba lagi.`,
+      );
+    } finally {
+      setExporting(false);
+    }
   };
 
   return (
@@ -179,10 +201,10 @@ export default function Registrations({
             <Button
               variant="outline"
               onClick={() => void handleExport()}
-              disabled={!rows?.length}
+              disabled={!rows?.length || exporting}
             >
               <Download className="mr-2 h-4 w-4" />
-              Export Excel
+              {exporting ? "Menyiapkan..." : "Export Excel"}
             </Button>
             <Button
               onClick={() => setConfirm(pending)}
@@ -208,7 +230,7 @@ export default function Registrations({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {shown.map((row) => (
+              {shown.slice(0, limit).map((row) => (
                 <TableRow key={row.id}>
                   <TableCell>
                     <b className="block">{row.user.name}</b>
@@ -259,6 +281,16 @@ export default function Registrations({
             </TableBody>
           </Table>
         </div>
+        {shown.length > limit && (
+          <div className="flex flex-col items-center gap-1">
+            <Button variant="outline" onClick={() => setLimit(limit + PAGE_SIZE)}>
+              Tampilkan lebih banyak
+            </Button>
+            <p className="text-xs text-gray-500">
+              {limit} dari {shown.length} pendaftar
+            </p>
+          </div>
+        )}
         {!shown.length && (
           <p className="py-4 text-center text-sm text-gray-500">
             {!rows ? "Memuat..." : "Tidak ada pendaftar."}
